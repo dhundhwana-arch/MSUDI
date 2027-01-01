@@ -5,7 +5,7 @@
 - **Project Name:** MSU DI (MSU Digital Infrastructure)
 - **Project Owner & Developer:** Divyesh Bambhaniya
 - **Institution Context:** The Maharaja Sayajirao University of Baroda
-- **Baseline Foundation Version:** `1.0.0` (Phase 01 Audit & Phase 02 Harmonization `COR-01`–`COR-07` Applied; Requirements Baseline Not Yet Frozen)
+- **Requirements Baseline:** `MSU-DI-REQ-BL-2.0.0` (Proposed Tag: `v2.0.0-requirements-baseline` — Prepared for Freeze Approval; Pending Owner Tag Authorization; Foundation Tag: `v1.0.0`)
 - **Project Date:** 01 January 2027
 - **Development Status:** Independent Research, Planning, and Prototype Development
 
@@ -54,7 +54,7 @@ All 20 core module specifications (`MOD-01`–`MOD-20`) and the supporting AI/RA
 | `MOD-20` | Integration, Interoperability & API Gateway | `integration` | [MODULE_20](docs/02_REQUIREMENTS/MODULE_20_INTEGRATION_INTEROPERABILITY_API_GATEWAY.md) | Planned |
 | `SUB-AI-01` | Supporting AI / RAG University Assistant | `ai_rag` | [SUBSYSTEM_AI_01](docs/02_REQUIREMENTS/SUBSYSTEM_AI_01_RAG_UNIVERSITY_ASSISTANT.md) | Planned |
 
-> **Cross-Module Audit & Harmonization:** See [Cross-Module Architecture Audit Report](docs/10_CROSS_MODULE_AUDIT/01_COMPREHENSIVE_ARCHITECTURE_AUDIT_REPORT.md), [Architecture Gap Register](docs/10_CROSS_MODULE_AUDIT/06_ARCHITECTURE_GAP_REGISTER.md), [Phase 02 P0 Change Log](docs/10_CROSS_MODULE_AUDIT/10_PHASE_02_HARMONIZATION_CHANGE_LOG.md), and [Phase 02 P1 Change Log](docs/10_CROSS_MODULE_AUDIT/11_PHASE_02_P1_HARMONIZATION_CHANGE_LOG.md).
+> **Baseline Governance, Audit & Integrity:** See [Requirements Baseline Declaration](docs/02_REQUIREMENTS/REQUIREMENTS_BASELINE_DECLARATION.md), [Requirements Change-Control Policy](docs/02_REQUIREMENTS/REQUIREMENTS_CHANGE_CONTROL_POLICY.md), [Baseline Integrity Record](releases/REQUIREMENTS_BASELINE_INTEGRITY_RECORD.md), [Cross-Module Architecture Audit Report](docs/10_CROSS_MODULE_AUDIT/01_COMPREHENSIVE_ARCHITECTURE_AUDIT_REPORT.md), [Architecture Gap Register](docs/10_CROSS_MODULE_AUDIT/06_ARCHITECTURE_GAP_REGISTER.md), [Phase 02 P0 Change Log](docs/10_CROSS_MODULE_AUDIT/10_PHASE_02_HARMONIZATION_CHANGE_LOG.md), and [Phase 02 P1 Change Log](docs/10_CROSS_MODULE_AUDIT/11_PHASE_02_P1_HARMONIZATION_CHANGE_LOG.md).
 
 > **UI Design Boundary:** Visual UI/UX design (color palettes, layouts, sidebars, visual themes, typography systems) is intentionally deferred. The project owner will supply the approved UI/UX specification in a later phase. See [Application Architecture](docs/03_ARCHITECTURE/APPLICATION_ARCHITECTURE.md).
 

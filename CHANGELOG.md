@@ -4,13 +4,14 @@ All notable changes to **MSU DI (MSU Digital Infrastructure)** are documented in
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — Phase 01 Audit & Phase 02 Harmonization (Requirements Baseline Not Yet Frozen)
+## [Unreleased] — Phase 03 Requirements Baseline Freeze Preparation (`MSU-DI-REQ-BL-2.0.0` / Proposed Tag `v2.0.0-requirements-baseline`)
 
 ### Added
 - Complete 20-module specification suite (`MOD-01` through `MOD-20`) plus dedicated Supporting AI / RAG University Assistant specification (`SUB-AI-01`) under `docs/02_REQUIREMENTS/`.
 - Phase 01 Cross-Module Architecture Audit (`MSU-DI-AUDIT-001`) deliverables (`01` through `09`) under `docs/10_CROSS_MODULE_AUDIT/`.
 - Phase 02 P0 Harmonization Change Log (`10_PHASE_02_HARMONIZATION_CHANGE_LOG.md`) covering approved corrections `COR-01` through `COR-04`.
 - Phase 02 P1 Harmonization Change Log (`11_PHASE_02_P1_HARMONIZATION_CHANGE_LOG.md`) covering approved corrections `COR-05` through `COR-07`.
+- Phase 03 Requirements Baseline Freeze Preparation artifacts: `docs/02_REQUIREMENTS/REQUIREMENTS_BASELINE_DECLARATION.md` (`MSU-DI-REQ-BL-2.0.0`), `docs/02_REQUIREMENTS/REQUIREMENTS_CHANGE_CONTROL_POLICY.md`, and `releases/REQUIREMENTS_BASELINE_INTEGRITY_RECORD.md` (`COR-08` explicitly deferred; tag `v2.0.0-requirements-baseline` pending explicit Project Owner authorization).
 
 ### Changed
 - **COR-01–COR-04 (Phase 02 P0):** Authored `MOD-01` (`iam`) and `SUB-AI-01` (`ai_rag`), realigned `MOD-20` ownership tables, resolved `/api/v1/opportunities` collision (`MOD-14` vs `MOD-16`), standardized domain API prefixes (`0` collisions across `733` owned endpoints), and updated AI references across `MOD-12`–`MOD-20`.

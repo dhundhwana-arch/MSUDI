@@ -21,6 +21,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       MSU_DI_ENV: "test"
+      MSU_DI_DB_BACKEND: "sqlite"
       MSU_DI_AI_PROVIDER: "synthetic_mock"
     steps:
       - name: Checkout repository
@@ -69,9 +70,7 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       MSU_DI_ENV: "test"
-      MSU_DI_DB_BACKEND: "postgresql"
       MSU_DI_AI_PROVIDER: "synthetic_mock"
-      MSU_DI_PG_TEST_DSN: "postgresql://msudi_ci:msudi_ci_ephemeral_password@127.0.0.1:5432/msudi_staging_ci"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -88,5 +87,9 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install -r backend/requirements.txt "psycopg[binary]>=3.1,<4.0"
 
-      - name: Run PostgreSQL 16 migration & staging readiness integration tests
-        run: python3 -B -m unittest tests.test_phase07b_postgresql_and_staging -v
+      - name: Run live PostgreSQL 16 migration & integration tests
+        env:
+          MSU_DI_DB_BACKEND: "postgresql"
+          MSU_DI_DATABASE_URL: "postgresql://msudi_ci:msudi_ci_ephemeral_password@127.0.0.1:5432/msudi_staging_ci"
+          MSU_DI_PG_TEST_DSN: "postgresql://msudi_ci:msudi_ci_ephemeral_password@127.0.0.1:5432/msudi_staging_ci"
+        run: python3 -B -m unittest tests.test_phase07b_postgresql_and_staging.TestLivePostgreSQLIntegration -v

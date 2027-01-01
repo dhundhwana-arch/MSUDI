@@ -205,6 +205,7 @@ class TestPhase07BPostgreSQLCompatAndStaging(unittest.TestCase):
         self.assertNotIn("CORRELATED SCALAR SUBQUERY", plan_text)
         db.close()
 
+    @patch.dict(os.environ, {"MSU_DI_DB_BACKEND": "sqlite"}, clear=False)
     def test_database_fk_unique_rollback_seed_isolation_and_failure_handling(self) -> None:
         app, seed_info = create_application(env="test", db_path=":memory:", seed=True)
         conn = app.db.connection
@@ -303,6 +304,7 @@ class TestPhase07BPostgreSQLCompatAndStaging(unittest.TestCase):
             self.assertEqual(cfg.db_ssl_mode, "require")
 
     @unittest.skipUnless(_FASTAPI_AVAILABLE, "FastAPI/httpx optional dependencies not installed")
+    @patch.dict(os.environ, {"MSU_DI_DB_BACKEND": "sqlite"}, clear=False)
     def test_p6_fnd_006_openapi_security_scheme_and_problem_details(self) -> None:
         core_app, _ = create_application(env="test", db_path=":memory:", seed=True)
         api = build_fastapi_app(core_app)
@@ -333,15 +335,31 @@ class TestPhase07BPostgreSQLCompatAndStaging(unittest.TestCase):
         core_app.db.close()
 
 
+_PG_INTEGRATION_REQUESTED = bool(
+    os.environ.get("MSU_DI_DATABASE_URL")
+    or os.environ.get("MSU_DI_PG_TEST_DSN")
+    or os.environ.get("MSU_DI_DB_BACKEND", "").strip().lower() == "postgresql"
+)
+
+
 @unittest.skipUnless(
-    bool(os.environ.get("MSU_DI_PG_TEST_DSN")) and _PSYCOPG_AVAILABLE,
-    "Live PostgreSQL 16 integration requires MSU_DI_PG_TEST_DSN and psycopg (executed in CI postgresql-integration job)",
+    _PG_INTEGRATION_REQUESTED,
+    "Live PostgreSQL 16 integration requires MSU_DI_DATABASE_URL / MSU_DI_PG_TEST_DSN (executed in CI postgresql-integration job)",
 )
 class TestLivePostgreSQLIntegration(unittest.TestCase):
     """Live PostgreSQL 16 migration, constraint, and transaction verification."""
 
     def test_live_postgresql_migrations_indexes_constraints_and_rollback(self) -> None:
-        dsn = os.environ["MSU_DI_PG_TEST_DSN"]
+        if not _PSYCOPG_AVAILABLE:
+            self.fail("PostgreSQL integration requested, but 'psycopg' driver is not installed.")
+        dsn = os.environ.get("MSU_DI_DATABASE_URL") or os.environ.get("MSU_DI_PG_TEST_DSN")
+        if not dsn:
+            self.fail("PostgreSQL integration requested, but neither MSU_DI_DATABASE_URL nor MSU_DI_PG_TEST_DSN is set.")
+
+        cfg = load_config(env="test", db_backend="postgresql", database_url=dsn)
+        self.assertEqual(cfg.db_backend, "postgresql")
+        self.assertEqual(cfg.database_url, dsn)
+
         with psycopg.connect(dsn, autocommit=False) as conn:
             # Clean schema for deterministic CI verification
             with conn.cursor() as cur:

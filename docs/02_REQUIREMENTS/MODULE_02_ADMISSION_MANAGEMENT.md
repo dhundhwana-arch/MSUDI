@@ -706,3 +706,8 @@ All sources below were inspected or recorded on **`2027-01-01`**.
 | Version | Date | Author | Summary of Changes |
 | :--- | :---: | :--- | :--- |
 | `1.0.0` | `2027-01-01` | Divyesh Bambhaniya | Initial baseline requirements research and module specification for `MOD-02: Admission Management System`, grounded in `2027-01-01` verified public sources (`E1`–`E4`). |
+
+> **Phase 02 P1 Harmonization Note (`MSU-DI-AUDIT-001`, `COR-05` & `COR-07`, 2027-01-01):**
+> - **Canonical Schema (`COR-05` / `AUD-FND-006`):** `MOD-02` owns the PostgreSQL logical schema `admissions` per `docs/04_DATABASE/DATABASE_STRATEGY.md`.
+> - **Surrogate Primary Key Standard (`COR-05` / `AUD-FND-007`):** All persistent `MOD-02` entities use immutable `UUIDv7` (RFC 9562) surrogate primary keys (`application_id`, `applicant_id`, `merit_list_id`, `allotment_id`). Human-readable codes (`application_no`, `prn`) are stored strictly as indexed `UNIQUE` business attributes.
+> - **API Error Envelope Alignment (`COR-07` / `AUD-FND-011`):** All `/api/v1/admissions/*` error responses MUST conform strictly to **IETF RFC 9457 (`application/problem+json`)** with `type`, `title`, `status`, `detail`, `instance`, and `correlation_id`, aligning `MOD-02` with `MOD-01`, `MOD-03`–`MOD-20`, and `MOD-20` (`FR-INT-007`).

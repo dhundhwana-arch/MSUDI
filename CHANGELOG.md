@@ -1,39 +1,37 @@
-# Changelog
+# Changelog — MSU DI
 
-All notable changes to **MSU DI (MSU Digital Infrastructure)** will be documented in this file.
+All notable changes to **MSU DI (MSU Digital Infrastructure)** are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2027-01-01
+## [Unreleased] — Phase 01 Audit & Phase 02 Harmonization (Requirements Baseline Not Yet Frozen)
 
 ### Added
+- Complete 20-module specification suite (`MOD-01` through `MOD-20`) plus dedicated Supporting AI / RAG University Assistant specification (`SUB-AI-01`) under `docs/02_REQUIREMENTS/`.
+- Phase 01 Cross-Module Architecture Audit (`MSU-DI-AUDIT-001`) deliverables (`01` through `09`) under `docs/10_CROSS_MODULE_AUDIT/`.
+- Phase 02 P0 Harmonization Change Log (`10_PHASE_02_HARMONIZATION_CHANGE_LOG.md`) covering approved corrections `COR-01` through `COR-04`.
+- Phase 02 P1 Harmonization Change Log (`11_PHASE_02_P1_HARMONIZATION_CHANGE_LOG.md`) covering approved corrections `COR-05` through `COR-07`.
 
-- **Repository Governance & Root Files:**
-  - `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore`, `.editorconfig`, and `releases/README.md`.
-- **Project Foundation (`docs/01_PROJECT_FOUNDATION/`):**
-  - `PROJECT_CHARTER.md`, `PROJECT_VISION.md`, `PROJECT_SCOPE.md`, and `PROJECT_GOVERNANCE.md`.
-- **Requirements Engineering (`docs/02_REQUIREMENTS/`):**
-  - `MASTER_SRS.md`, `FUNCTIONAL_REQUIREMENTS.md`, `NON_FUNCTIONAL_REQUIREMENTS.md`, `USER_ROLES.md`, and `REQUIREMENTS_TRACEABILITY.md` with unique `FR-*` and `NFR-*` identifiers.
-- **Enterprise Architecture (`docs/03_ARCHITECTURE/`):**
-  - `SYSTEM_ARCHITECTURE.md` (including Mermaid architecture diagrams), `APPLICATION_ARCHITECTURE.md` (frontend architectural requirements only, honoring UI design deferral), `API_ARCHITECTURE.md`, `INTEGRATION_ARCHITECTURE.md`, and `ARCHITECTURE_DECISIONS.md` (ADRs 001–007).
-- **Database Engineering (`docs/04_DATABASE/`):**
-  - `DATABASE_STRATEGY.md`, `DATA_CLASSIFICATION.md`, and `DATA_GOVERNANCE.md`.
-- **Cybersecurity & Privacy (`docs/05_SECURITY/`):**
-  - `SECURITY_ARCHITECTURE.md`, `THREAT_MODEL.md` (STRIDE), `ACCESS_CONTROL_POLICY.md`, `PRIVACY_POLICY_DESIGN.md`, and `INCIDENT_RESPONSE_PLAN.md`.
-- **Quality Assurance (`docs/06_QUALITY/`):**
-  - `TESTING_STRATEGY.md`, `QUALITY_ASSURANCE.md`, and `ACCEPTANCE_CRITERIA.md`.
-- **Operations (`docs/07_OPERATIONS/`):**
-  - `DEPLOYMENT_STRATEGY.md`, `BACKUP_AND_RECOVERY.md`, `MONITORING_STRATEGY.md`, and `MAINTENANCE_PLAN.md`.
-- **Roadmap & Risk Management (`docs/08_ROADMAP/`):**
-  - `DEVELOPMENT_ROADMAP.md` (13-phase plan), `MILESTONES.md`, and `RISK_REGISTER.md`.
-- **Research Governance (`docs/09_RESEARCH/`):**
-  - `RESEARCH_METHODOLOGY.md`, `SOURCE_VERIFICATION.md`, and `OPEN_QUESTIONS.md`.
-- **Schemas, Validation Tooling & Automated Tests:**
-  - `schemas/requirements.schema.json` (JSON Schema Draft 2020-12 for structured requirements).
-  - `tools/project_validator.py` (portable Python stdlib repository validator).
-  - `tests/test_project_validator.py` (automated `unittest` suite exercising validator behavior).
+### Changed
+- **COR-01–COR-04 (Phase 02 P0):** Authored `MOD-01` (`iam`) and `SUB-AI-01` (`ai_rag`), realigned `MOD-20` ownership tables, resolved `/api/v1/opportunities` collision (`MOD-14` vs `MOD-16`), standardized domain API prefixes (`0` collisions across `733` owned endpoints), and updated AI references across `MOD-12`–`MOD-20`.
+- **COR-05 (Phase 02 P1):** Established the canonical 20-module + `SUB-AI-01` PostgreSQL schema registry in `docs/04_DATABASE/DATABASE_STRATEGY.md`, adopted **`UUIDv7` (RFC 9562)** as the single immutable surrogate primary-key standard (separating `PRN` and natural codes), codified global entity/table/API naming conventions (`academic_faculty_id` vs `employee_id`), and harmonized `MOD-02`, `MOD-06`, `MOD-07`, `MOD-16`, `MOD-17`.
+- **COR-06 (Phase 02 P1):** Codified the Two-Tier Audit Architecture (`MOD-19` `audit` schema as Tier 1 centralized security/compliance store; domain modules retaining strictly Tier 2 business ledgers) and binding ownership/handoff contracts for all 5 adjacent module pairs in `docs/04_DATABASE/DATA_GOVERNANCE.md`.
+- **COR-07 (Phase 02 P1):** Updated `MASTER_SRS.md`, `REQUIREMENTS_TRACEABILITY.md`, `NON_FUNCTIONAL_REQUIREMENTS.md` (with Three-Tier Institutional SLO Matrix labeled `Proposed Design Target — Unverified (Planned)`), `README.md`, `CHANGELOG.md`, and aligned `MOD-02` error envelopes to RFC 9457 (`application/problem+json`).
 
-### Explicitly Excluded / Deferred
+## [1.0.0] — 2027-01-01
 
-- No backend application code, database migrations, or frontend visual UI/UX designs are included in `1.0.0`.
-- No live university system integrations or real institutional records are included.
+### Added
+- Complete Project Foundation & Governance suite (`docs/01_PROJECT_FOUNDATION/`): Project Charter, Vision, Scope & Non-Goals, Stakeholders, and Governance Model.
+- Requirements Baseline (`docs/02_REQUIREMENTS/`): Master SRS (ISO/IEC/IEEE 29148 adapted), 16-domain Functional Requirements catalog (`FR-*`), Non-Functional Requirements (`NFR-*`), RBAC/ABAC User Roles Matrix, and Requirements Traceability Matrix.
+- Architecture Baseline (`docs/03_ARCHITECTURE/`): System Architecture (Modular Monolith First), Application Architecture (UI-deferred boundary), API Architecture (OpenAPI 3.1 + RFC 9457), Integration Architecture (mocked external institutional adapters), and Architecture Decision Records (`ADR-001` through `ADR-006`).
+- Database Design Baseline (`docs/04_DATABASE/`): Database Strategy (PostgreSQL + SQLite Termux compatibility), Core Data Model (Mermaid ERD), and DPDP-aware Data Governance Policy.
+- Security & Privacy Baseline (`docs/05_SECURITY/`): Security Architecture, STRIDE Threat Model, DPDP Act 2023 Privacy Design, and Root `SECURITY.md`.
+- Quality, Operations, Roadmap & Research Baseline (`docs/06_QUALITY/` through `docs/09_RESEARCH/`): Test Strategy, QA Standards, Deployment/Monitoring/Backup Design, 13-Phase Development Roadmap, Risk Register, and Institutional Research Notes.
+- Machine-readable Requirements JSON Schema (`schemas/requirements.schema.json`).
+- Portable Python 3 standard-library Repository Validator (`tools/project_validator.py`) with automated `unittest` test suite (`tests/test_project_validator.py`).
+- Repository standards: `README.md`, `CONTRIBUTING.md`, `.gitignore`, `.editorconfig`, `releases/README.md`.
+
+### Notes
+- Version `1.0.0` is an **Engineering Foundation, Architecture, and Governance Release**.
+- All domain software services (backend APIs, frontend portals, database migrations, AI/RAG pipelines) remain **Planned** for subsequent phases.
+- Visual UI/UX design is intentionally deferred pending project owner design specification.

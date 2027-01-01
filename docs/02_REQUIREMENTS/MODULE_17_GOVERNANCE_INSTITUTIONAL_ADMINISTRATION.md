@@ -893,3 +893,5 @@ All API errors follow IETF RFC 9457 (`application/problem+json`, `SRC-GOV-007`).
 | `SRC-GOV-009` | `E4` | MSU DI Foundation `v1.0.0`, `MASTER_SRS.md` (`FR-ADMIN-001`), `WP-001`, and `MOD-02`–`MOD-16` Specifications — Divyesh Bambhaniya | `https://github.com/dhundhwana-arch/MSUDI` | `2027-01-01` |
 
 > **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-04: Realigned `1` AI Assistant references from `MOD-20` -> `SUB-AI-01`) without altering unrelated functional requirements.
+
+> **Phase 02 P1 Harmonization Note (`MSU-DI-AUDIT-001`, `COR-05`, 2027-01-01):** All `MOD-17` tables under the canonical `governance` schema standardize exclusively on immutable `UUIDv7` (RFC 9562) surrogate primary keys per `docs/04_DATABASE/DATABASE_STRATEGY.md`; natural identifiers (`circular_no`, `policy_code`, `employee_code`) remain indexed `UNIQUE` business attributes.

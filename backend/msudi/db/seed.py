@@ -35,6 +35,14 @@ BASE_PERMISSIONS: tuple[tuple[str, str, str], ...] = (
     ("exam:manage", "MOD-04", "Create exam sessions and register eligible students"),
     ("finance:manage", "MOD-05", "Define fee structures, invoices, ledger entries, and receipts"),
     ("faculty:workspace:write", "MOD-07", "Manage faculty profile and academic activities"),
+    ("welfare:manage", "MOD-09", "Manage scholarship schemes, awards, and welfare grievances"),
+    ("campus:manage", "MOD-10", "Manage hostels, rooms, and student allotments"),
+    ("library:manage", "MOD-11", "Manage library catalog and circulation"),
+    ("helpdesk:manage", "MOD-12", "Manage and resolve student help desk tickets"),
+    ("notifications:dispatch", "MOD-13", "Run local notification worker and dispatch announcements"),
+    ("events:manage", "MOD-14", "Manage campus events and campus opportunities"),
+    ("research:manage", "MOD-15", "Manage research projects and ethics approvals"),
+    ("placements:manage", "MOD-16", "Manage alumni directory and placement opportunities"),
 )
 
 BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
@@ -63,6 +71,15 @@ BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
             "finance:manage",
             "finance:ledger:write",
             "faculty:workspace:write",
+            "welfare:manage",
+            "welfare:scholarship:approve",
+            "campus:manage",
+            "library:manage",
+            "helpdesk:manage",
+            "notifications:dispatch",
+            "events:manage",
+            "research:manage",
+            "placements:manage",
         ),
     ),
     (

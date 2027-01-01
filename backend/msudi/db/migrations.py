@@ -430,6 +430,189 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version="V003",
+        description="Campus, Welfare, Library, Help Desk, Notifications, Events, Research & Alumni Schemas (MOD-09..MOD-16)",
+        sql="""
+        -- MOD-09: welfare (Scholarships & Student Welfare; handoff to MOD-05 for disbursement)
+        CREATE TABLE IF NOT EXISTS welfare__schemes (
+            id TEXT PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            max_award_amount TEXT NOT NULL,
+            academic_year TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'OPEN',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS welfare__awards (
+            id TEXT PRIMARY KEY,
+            scheme_id TEXT NOT NULL REFERENCES welfare__schemes(id),
+            student_id TEXT NOT NULL,
+            sanctioned_amount TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'SANCTIONED' CHECK (status IN ('SANCTIONED', 'SETTLED', 'CANCELLED')),
+            sanctioned_by TEXT NOT NULL,
+            disbursement_ref TEXT,
+            sanctioned_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS welfare__grievances (
+            id TEXT PRIMARY KEY,
+            ticket_no TEXT NOT NULL UNIQUE,
+            student_user_id TEXT NOT NULL,
+            category TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_REVIEW', 'RESOLVED')),
+            created_at TEXT NOT NULL
+        );
+
+        -- MOD-10: campus (Hostels, Rooms, Allotments, Maintenance)
+        CREATE TABLE IF NOT EXISTS campus__hostels (
+            id TEXT PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            gender_policy TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS campus__rooms (
+            id TEXT PRIMARY KEY,
+            hostel_id TEXT NOT NULL REFERENCES campus__hostels(id),
+            room_number TEXT NOT NULL,
+            capacity INTEGER NOT NULL,
+            occupied_count INTEGER NOT NULL DEFAULT 0,
+            UNIQUE (hostel_id, room_number)
+        );
+
+        CREATE TABLE IF NOT EXISTS campus__allotments (
+            id TEXT PRIMARY KEY,
+            room_id TEXT NOT NULL REFERENCES campus__rooms(id),
+            student_id TEXT NOT NULL,
+            academic_year TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            allotted_at TEXT NOT NULL,
+            UNIQUE (student_id, academic_year)
+        );
+
+        -- MOD-11: library (Catalog & Circulation)
+        CREATE TABLE IF NOT EXISTS library__books (
+            id TEXT PRIMARY KEY,
+            isbn TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            total_copies INTEGER NOT NULL,
+            available_copies INTEGER NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS library__loans (
+            id TEXT PRIMARY KEY,
+            book_id TEXT NOT NULL REFERENCES library__books(id),
+            borrower_user_id TEXT NOT NULL,
+            issued_at TEXT NOT NULL,
+            due_date TEXT NOT NULL,
+            returned_at TEXT,
+            status TEXT NOT NULL DEFAULT 'ISSUED' CHECK (status IN ('ISSUED', 'RETURNED'))
+        );
+
+        -- MOD-12: helpdesk (Tickets & Knowledge Base; emits to MOD-13 outbox)
+        CREATE TABLE IF NOT EXISTS helpdesk__tickets (
+            id TEXT PRIMARY KEY,
+            ticket_no TEXT NOT NULL UNIQUE,
+            requester_user_id TEXT NOT NULL,
+            category TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            priority TEXT NOT NULL DEFAULT 'NORMAL',
+            status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
+            resolution_note TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        -- MOD-13: notifications (Local-Safe In-App & Mock Channel Delivery; zero external sends)
+        CREATE TABLE IF NOT EXISTS notifications__messages (
+            id TEXT PRIMARY KEY,
+            recipient_user_id TEXT NOT NULL,
+            channel TEXT NOT NULL DEFAULT 'IN_APP' CHECK (channel IN ('IN_APP', 'MOCK_EMAIL', 'MOCK_SMS')),
+            subject TEXT NOT NULL,
+            body TEXT NOT NULL,
+            source_event_id TEXT UNIQUE,
+            status TEXT NOT NULL DEFAULT 'DELIVERED_LOCAL',
+            created_at TEXT NOT NULL
+        );
+
+        -- MOD-14: events (Campus Events & Campus Opportunities — /api/v1/events/opportunities)
+        CREATE TABLE IF NOT EXISTS events__items (
+            id TEXT PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            venue TEXT NOT NULL,
+            event_date TEXT NOT NULL,
+            capacity INTEGER NOT NULL,
+            source_research_project_id TEXT,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS events__opportunities (
+            id TEXT PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            opportunity_type TEXT NOT NULL,
+            deadline_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'OPEN',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS events__registrations (
+            id TEXT PRIMARY KEY,
+            event_id TEXT NOT NULL REFERENCES events__items(id),
+            user_id TEXT NOT NULL,
+            registered_at TEXT NOT NULL,
+            UNIQUE (event_id, user_id)
+        );
+
+        -- MOD-15: research (Projects & Publications)
+        CREATE TABLE IF NOT EXISTS research__projects (
+            id TEXT PRIMARY KEY,
+            project_code TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            pi_employee_id TEXT NOT NULL,
+            grant_amount TEXT NOT NULL,
+            ethics_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (ethics_status IN ('PENDING', 'APPROVED', 'EXEMPT')),
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            created_at TEXT NOT NULL
+        );
+
+        -- MOD-16: alumni_placement (/api/v1/alumni/* & /api/v1/placements/opportunities)
+        CREATE TABLE IF NOT EXISTS alumni_placement__alumni (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL UNIQUE,
+            prn TEXT NOT NULL UNIQUE,
+            graduation_year INTEGER NOT NULL,
+            degree_program TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS alumni_placement__opportunities (
+            id TEXT PRIMARY KEY,
+            opportunity_code TEXT NOT NULL UNIQUE,
+            employer_name TEXT NOT NULL,
+            role_title TEXT NOT NULL,
+            min_cgpa TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'OPEN',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS alumni_placement__applications (
+            id TEXT PRIMARY KEY,
+            opportunity_id TEXT NOT NULL REFERENCES alumni_placement__opportunities(id),
+            student_user_id TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'APPLIED' CHECK (status IN ('APPLIED', 'SHORTLISTED', 'OFFERED', 'REJECTED')),
+            applied_at TEXT NOT NULL,
+            UNIQUE (opportunity_id, student_user_id)
+        );
+        """,
+    ),
 )
 
 

@@ -1,0 +1,196 @@
+"""100% Synthetic Seed Data for MSU DI Prototype Development & Testing (WS-02 / WS-03).
+
+Contains ZERO real student, faculty, or university records. All identities use
+obviously synthetic `.example` addresses and synthetic IDs.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from typing import Any
+
+from backend.msudi.core.audit import utc_now_iso
+from backend.msudi.core.ids import generate_uuidv7
+from backend.msudi.core.security import generate_totp_secret, hash_password
+
+BASE_PERMISSIONS: tuple[tuple[str, str, str], ...] = (
+    ("iam:users:read", "MOD-01", "List and inspect user accounts"),
+    ("iam:users:write", "MOD-01", "Provision new user accounts"),
+    ("iam:users:admin", "MOD-01", "Suspend, unlock, or deactivate user accounts"),
+    ("iam:roles:read", "MOD-01", "List roles and permissions"),
+    ("iam:roles:write", "MOD-01", "Create roles and manage role assignments"),
+    ("iam:delegations:write", "MOD-01", "Create time-bound delegated access grants"),
+    ("iam:service_accounts:admin", "MOD-01", "Register and manage service accounts"),
+    ("iam:keys:admin", "MOD-01", "Rotate JWT signing keys"),
+    ("audit:events:read", "MOD-19", "Read and verify Tier 1 audit log chain"),
+    ("finance:ledger:write", "MOD-05", "Post financial ledger entries"),
+    ("welfare:scholarship:approve", "MOD-09", "Sanction scholarship awards"),
+    ("exam:grades:enter", "MOD-04", "Enter student examination marks"),
+    ("exam:grades:approve", "MOD-04", "Approve and publish examination results"),
+)
+
+BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
+    (
+        "SYS_ADMIN",
+        "System & Security Administrator",
+        "Full IAM and audit governance role (MFA required)",
+        1,
+        (
+            "iam:users:read",
+            "iam:users:write",
+            "iam:users:admin",
+            "iam:roles:read",
+            "iam:roles:write",
+            "iam:delegations:write",
+            "iam:service_accounts:admin",
+            "iam:keys:admin",
+            "audit:events:read",
+        ),
+    ),
+    (
+        "STUDENT",
+        "Student",
+        "Standard authenticated student self-service role",
+        0,
+        (),
+    ),
+    (
+        "FACULTY",
+        "Faculty Member",
+        "Teaching faculty role with grade entry capability",
+        0,
+        ("exam:grades:enter",),
+    ),
+    (
+        "EXAM_CONTROLLER",
+        "Controller of Examinations",
+        "Privileged exam result approval role (MFA required; SoD with FACULTY grade entry)",
+        1,
+        ("exam:grades:approve", "audit:events:read"),
+    ),
+    (
+        "FINANCE_OFFICER",
+        "Finance Officer",
+        "Privileged fee ledger posting role (MFA required; SoD with WELFARE_OFFICER)",
+        1,
+        ("finance:ledger:write",),
+    ),
+    (
+        "WELFARE_OFFICER",
+        "Scholarship & Welfare Officer",
+        "Scholarship sanction role (SoD with FINANCE_OFFICER)",
+        1,
+        ("welfare:scholarship:approve",),
+    ),
+)
+
+SOD_RULES: tuple[tuple[str, str, str], ...] = (
+    ("FINANCE_OFFICER", "WELFARE_OFFICER", "COR-06 SoD: Scholarship sanctioner cannot directly post finance disbursements"),
+    ("FACULTY", "EXAM_CONTROLLER", "FR-EXAM-002 SoD: Marks entry role cannot self-approve exam result publication"),
+)
+
+
+def seed_synthetic_iam(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Idempotently seed baseline RBAC roles, permissions, SoD rules, and synthetic test users."""
+    now = utc_now_iso()
+    perm_ids: dict[str, str] = {}
+
+    for code, mod_id, desc in BASE_PERMISSIONS:
+        row = conn.execute("SELECT id FROM iam__permissions WHERE code = ?", (code,)).fetchone()
+        if row:
+            perm_ids[code] = row["id"]
+        else:
+            pid = generate_uuidv7()
+            conn.execute(
+                "INSERT INTO iam__permissions (id, code, module_id, description) VALUES (?, ?, ?, ?)",
+                (pid, code, mod_id, desc),
+            )
+            perm_ids[code] = pid
+
+    role_ids: dict[str, str] = {}
+    for code, name, desc, req_mfa, perms in BASE_ROLES:
+        row = conn.execute("SELECT id FROM iam__roles WHERE code = ?", (code,)).fetchone()
+        if row:
+            rid = row["id"]
+        else:
+            rid = generate_uuidv7()
+            conn.execute(
+                "INSERT INTO iam__roles (id, code, name, description, requires_mfa, is_system, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)",
+                (rid, code, name, desc, req_mfa, now),
+            )
+        role_ids[code] = rid
+        for pcode in perms:
+            conn.execute(
+                "INSERT OR IGNORE INTO iam__role_permissions (role_id, permission_id) VALUES (?, ?)",
+                (rid, perm_ids[pcode]),
+            )
+
+    for ra, rb, reason in SOD_RULES:
+        conn.execute(
+            "INSERT OR IGNORE INTO iam__sod_policy_rules (id, role_code_a, role_code_b, reason) VALUES (?, ?, ?, ?)",
+            (generate_uuidv7(), ra, rb, reason),
+        )
+
+    # Synthetic Academic Faculty & Department UUIDv7 IDs (MSU Baroda naming disambiguation)
+    synth_acad_faculty_id = generate_uuidv7()
+    synth_dept_id = generate_uuidv7()
+
+    # Synthetic Admin (MFA enabled)
+    admin_mfa_secret = generate_totp_secret()
+    admin_row = conn.execute("SELECT id, mfa_secret FROM iam__users WHERE username = 'synth_admin'").fetchone()
+    if admin_row:
+        admin_id = admin_row["id"]
+        admin_mfa_secret = admin_row["mfa_secret"]
+    else:
+        admin_id = generate_uuidv7()
+        conn.execute(
+            """
+            INSERT INTO iam__users (
+                id, username, email, full_name, user_type, employee_code,
+                academic_faculty_id, department_id, password_hash, status,
+                mfa_enabled, mfa_secret, created_at, updated_at
+            ) VALUES (?, 'synth_admin', 'synth.admin@msudi.example', 'Synthetic Admin', 'STAFF',
+                      'SYN-EMP-0001', ?, ?, ?, 'ACTIVE', 1, ?, ?, ?)
+            """,
+            (admin_id, synth_acad_faculty_id, synth_dept_id, hash_password("SynthAdmin#2027!"), admin_mfa_secret, now, now),
+        )
+        conn.execute(
+            "INSERT INTO iam__user_role_assignments (id, user_id, role_id, assigned_by, assigned_at) VALUES (?, ?, ?, ?, ?)",
+            (generate_uuidv7(), admin_id, role_ids["SYS_ADMIN"], admin_id, now),
+        )
+
+    # Synthetic Student (non-MFA standard user)
+    student_row = conn.execute("SELECT id FROM iam__users WHERE username = 'synth_student_01'").fetchone()
+    if student_row:
+        student_id = student_row["id"]
+    else:
+        student_id = generate_uuidv7()
+        conn.execute(
+            """
+            INSERT INTO iam__users (
+                id, username, email, full_name, user_type, prn,
+                academic_faculty_id, department_id, password_hash, status,
+                mfa_enabled, created_at, updated_at
+            ) VALUES (?, 'synth_student_01', 'synth.student01@msudi.example', 'Synthetic Student One', 'STUDENT',
+                      'SYNPRN20270001', ?, ?, ?, 'ACTIVE', 0, ?, ?)
+            """,
+            (student_id, synth_acad_faculty_id, synth_dept_id, hash_password("SynthStudent#2027!"), now, now),
+        )
+        conn.execute(
+            "INSERT INTO iam__user_role_assignments (id, user_id, role_id, scope_academic_faculty_id, scope_department_id, assigned_by, assigned_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (generate_uuidv7(), student_id, role_ids["STUDENT"], synth_acad_faculty_id, synth_dept_id, admin_id, now),
+        )
+
+    conn.commit()
+    return {
+        "admin_id": admin_id,
+        "admin_username": "synth_admin",
+        "admin_password": "SynthAdmin#2027!",
+        "admin_mfa_secret": admin_mfa_secret,
+        "student_id": student_id,
+        "student_username": "synth_student_01",
+        "student_password": "SynthStudent#2027!",
+        "academic_faculty_id": synth_acad_faculty_id,
+        "department_id": synth_dept_id,
+        "role_ids": role_ids,
+    }

@@ -58,3 +58,7 @@ def build_fastapi_app(core_app: MSUDIBackendApp | None = None) -> FastAPI:
         )
 
     return api
+
+
+# Backward-compatible factory alias (P6-FND-001)
+create_fastapi_app = build_fastapi_app

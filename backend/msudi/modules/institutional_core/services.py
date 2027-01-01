@@ -915,10 +915,27 @@ class SecurityAuditService:
 # MOD-20: Integration, Interoperability & API Gateway (Local Modular Monolith)
 # ---------------------------------------------------------------------------
 class IntegrationGatewayService:
-    """Mock-only connector registry, API version management, safe logging, and outbox inspection (MOD-20)."""
+    """Mock-only connector registry, API version management, safe logging, outbox dispatcher, and read-only AI facade (MOD-20)."""
 
-    def __init__(self, conn: sqlite3.Connection) -> None:
+    SUPPORTED_OUTBOX_EVENTS: frozenset[str] = frozenset(
+        {
+            "admissions.seat.allotted",
+            "academic.enrollment.created",
+            "finance.receipt.issued",
+            "welfare.scholarship.sanctioned",
+            "governance.policy.published",
+            "iam.session.revoked",
+            "iam.user.role_revoked",
+            "iam.user.sessions_revoked_all",
+            "notifications.helpdesk.ticket_created",
+            "notifications.helpdesk.ticket_resolved",
+            "notifications.password_reset.requested",
+        }
+    )
+
+    def __init__(self, conn: sqlite3.Connection, db_manager: Any | None = None) -> None:
         self.conn = conn
+        self.db_manager = db_manager
 
     def _ensure_default_api_version(self, actor_id: str) -> None:
         row = self.conn.execute("SELECT id FROM integration__api_versions WHERE api_version = 'v1'").fetchone()
@@ -1316,3 +1333,132 @@ class IntegrationGatewayService:
             [*params, page_size, offset],
         ).fetchall()
         return {"items": [dict(r) for r in rows], "pagination": {"page": page, "page_size": page_size, "total": total}}
+
+    def export_public_ai_sources(self) -> dict[str, list[dict[str, Any]]]:
+        """MOD-20 read-only facade exporting strictly published MOD-17 policies and MOD-14 events for SUB-AI-01 (P6-FND-004)."""
+        from backend.msudi.db.connection import _readonly_authorizer
+
+        if self.db_manager is not None:
+            with self.db_manager.open_readonly_connection() as ro_conn:
+                policies = [
+                    dict(r)
+                    for r in ro_conn.execute(
+                        "SELECT id, policy_code, title, category, content_summary FROM governance__policies WHERE status = 'PUBLISHED' ORDER BY policy_code ASC"
+                    ).fetchall()
+                ]
+                events = [
+                    dict(r)
+                    for r in ro_conn.execute(
+                        "SELECT id, code, title, venue, event_date FROM events__items ORDER BY event_date ASC"
+                    ).fetchall()
+                ]
+        else:
+            self.conn.set_authorizer(_readonly_authorizer)
+            try:
+                policies = [
+                    dict(r)
+                    for r in self.conn.execute(
+                        "SELECT id, policy_code, title, category, content_summary FROM governance__policies WHERE status = 'PUBLISHED' ORDER BY policy_code ASC"
+                    ).fetchall()
+                ]
+                events = [
+                    dict(r)
+                    for r in self.conn.execute(
+                        "SELECT id, code, title, venue, event_date FROM events__items ORDER BY event_date ASC"
+                    ).fetchall()
+                ]
+            finally:
+                self.conn.set_authorizer(None)
+        return {"policies": policies, "events": events}
+
+    def dispatch_outbox_events(self, *, actor_id: str, correlation_id: str, limit: int = 100) -> dict[str, Any]:
+        """Idempotently dispatch all PENDING domain outbox events across MOD-01..MOD-20 (P6-FND-003)."""
+        bounded_limit = max(1, min(int(limit), 500))
+        rows = self.conn.execute(
+            "SELECT * FROM integration__outbox_events WHERE status = 'PENDING' ORDER BY created_at ASC LIMIT ?",
+            (bounded_limit,),
+        ).fetchall()
+        now = utc_now_iso()
+        dispatched_by_type: dict[str, int] = {}
+        notifications_created = 0
+        total_dispatched = 0
+
+        for r in rows:
+            event_type = str(r["event_type"])
+            payload = json.loads(r["payload_json"])
+            recipient = payload.get("recipient_user_id") or payload.get("user_id") or payload.get("student_user_id")
+
+            if event_type.startswith("notifications.") and recipient:
+                self.conn.execute(
+                    """
+                    INSERT OR IGNORE INTO notifications__messages (
+                        id, recipient_user_id, channel, subject, body, source_event_id, status, created_at
+                    ) VALUES (?, ?, 'IN_APP', ?, ?, ?, 'DELIVERED_LOCAL', ?)
+                    """,
+                    (
+                        generate_uuidv7(),
+                        recipient,
+                        payload.get("subject", event_type),
+                        payload.get("body", json.dumps(payload)),
+                        r["id"],
+                        now,
+                    ),
+                )
+                notifications_created += 1
+            elif event_type in {
+                "admissions.seat.allotted",
+                "finance.receipt.issued",
+                "welfare.scholarship.sanctioned",
+            } and recipient:
+                self.conn.execute(
+                    """
+                    INSERT OR IGNORE INTO notifications__messages (
+                        id, recipient_user_id, channel, subject, body, source_event_id, status, created_at
+                    ) VALUES (?, ?, 'IN_APP', ?, ?, ?, 'DELIVERED_LOCAL', ?)
+                    """,
+                    (
+                        generate_uuidv7(),
+                        recipient,
+                        f"MSU DI Handoff: {event_type}",
+                        json.dumps(payload),
+                        r["id"],
+                        now,
+                    ),
+                )
+                notifications_created += 1
+
+            record_tier1_audit(
+                self.conn,
+                module_id="MOD-20",
+                action="integration.outbox.event_dispatched",
+                resource_type="outbox_event",
+                resource_id=r["id"],
+                actor_user_id=actor_id,
+                outcome="SUCCESS",
+                correlation_id=correlation_id,
+                details={
+                    "event_type": event_type,
+                    "source_module": r["source_module"],
+                    "aggregate_id": r["aggregate_id"],
+                    "supported_handler": event_type in self.SUPPORTED_OUTBOX_EVENTS,
+                },
+            )
+            cur = self.conn.execute(
+                "UPDATE integration__outbox_events SET status = 'DISPATCHED', dispatched_at = ? WHERE id = ? AND status = 'PENDING'",
+                (now, r["id"]),
+            )
+            if cur.rowcount:
+                total_dispatched += 1
+                dispatched_by_type[event_type] = dispatched_by_type.get(event_type, 0) + 1
+
+        self.conn.commit()
+        remaining_pending = int(
+            self.conn.execute("SELECT COUNT(*) AS c FROM integration__outbox_events WHERE status = 'PENDING'").fetchone()["c"]
+        )
+        return {
+            "dispatched_count": total_dispatched,
+            "dispatched_by_type": dispatched_by_type,
+            "notifications_created": notifications_created,
+            "remaining_pending": remaining_pending,
+            "idempotent": True,
+        }

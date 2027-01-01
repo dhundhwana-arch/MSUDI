@@ -85,6 +85,39 @@ class WelfareService:
 # ===========================================================================
 # MOD-10: Hostel & Campus Management (`campus` schema)
 # ===========================================================================
+    def list_schemes(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, code, name, max_award_amount, academic_year, status, created_at FROM welfare__schemes ORDER BY code ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def submit_grievance(self, payload: dict[str, Any], *, actor_id: str, correlation_id: str) -> dict[str, Any]:
+        for f in ("ticket_no", "category", "summary"):
+            if not payload.get(f):
+                raise bad_request(f"Missing required field: {f}")
+        gid = generate_uuidv7()
+        student_user_id = str(payload.get("student_user_id") or actor_id)
+        try:
+            self.conn.execute(
+                """
+                INSERT INTO welfare__grievances (
+                    id, ticket_no, student_user_id, category, summary, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, 'OPEN', ?)
+                """,
+                (gid, payload["ticket_no"], student_user_id, payload["category"], payload["summary"], utc_now_iso()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise conflict(f"Welfare grievance conflict: {exc}") from exc
+        record_tier1_audit(self.conn, module_id="MOD-09", action="welfare.grievance.create", resource_type="welfare_grievance", resource_id=gid, actor_user_id=actor_id, outcome="SUCCESS", correlation_id=correlation_id)
+        self.conn.commit()
+        return {"id": gid, "ticket_no": payload["ticket_no"], "status": "OPEN"}
+
+    def list_grievances(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, ticket_no, student_user_id, category, summary, status, created_at FROM welfare__grievances ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class CampusService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -150,6 +183,12 @@ class CampusService:
 # ===========================================================================
 # MOD-11: Library Management (`library` schema)
 # ===========================================================================
+    def list_hostels(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, code, name, gender_policy, created_at FROM campus__hostels ORDER BY code ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class LibraryService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -208,6 +247,12 @@ class LibraryService:
 # ===========================================================================
 # MOD-12: Student Help Desk (`helpdesk` schema — Handoff to MOD-13 Outbox)
 # ===========================================================================
+    def list_books(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, isbn, title, author, total_copies, available_copies, created_at FROM library__books ORDER BY title ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class HelpDeskService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -262,6 +307,12 @@ class HelpDeskService:
 # ===========================================================================
 # MOD-13: Notifications & Communication (`notifications` schema + WS-09 Local Worker)
 # ===========================================================================
+    def list_tickets(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, ticket_no, requester_user_id, category, subject, status, created_at FROM helpdesk__tickets ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class NotificationService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -349,6 +400,35 @@ class EventsService:
 # ===========================================================================
 # MOD-15: Research & Innovation (`research` schema)
 # ===========================================================================
+    def list_events(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, code, title, venue, event_date, capacity, source_research_project_id, created_at FROM events__items ORDER BY event_date ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def register_for_event(self, event_id: str, *, actor_id: str, correlation_id: str) -> dict[str, Any]:
+        ev = self.conn.execute("SELECT id, capacity FROM events__items WHERE id = ?", (event_id,)).fetchone()
+        if not ev:
+            raise not_found("Event not found.")
+        rid = generate_uuidv7()
+        try:
+            self.conn.execute(
+                "INSERT INTO events__registrations (id, event_id, user_id, registered_at) VALUES (?, ?, ?, ?)",
+                (rid, event_id, actor_id, utc_now_iso()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise conflict(f"Event registration conflict: {exc}") from exc
+        record_tier1_audit(self.conn, module_id="MOD-14", action="events.registration.create", resource_type="event_registration", resource_id=rid, actor_user_id=actor_id, outcome="SUCCESS", correlation_id=correlation_id)
+        self.conn.commit()
+        return {"id": rid, "event_id": event_id, "user_id": actor_id}
+
+    def list_event_registrations(self, event_id: str) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, event_id, user_id, registered_at FROM events__registrations WHERE event_id = ? ORDER BY registered_at DESC",
+            (event_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class ResearchService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -374,6 +454,12 @@ class ResearchService:
 # ===========================================================================
 # MOD-16: Alumni & Placement Management (`alumni_placement` schema — /api/v1/placements/opportunities)
 # ===========================================================================
+    def list_projects(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, project_code, title, pi_employee_id, grant_amount, ethics_status, status, created_at FROM research__projects ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class AlumniPlacementService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -410,3 +496,35 @@ class AlumniPlacementService:
         record_tier1_audit(self.conn, module_id="MOD-16", action="placements.application.submit", resource_type="placement_application", resource_id=aid, actor_user_id=actor_id, outcome="SUCCESS", correlation_id=correlation_id)
         self.conn.commit()
         return {"id": aid, "opportunity_id": opportunity_id, "status": "APPLIED"}
+
+    def register_alumni(self, payload: dict[str, Any], *, actor_id: str, correlation_id: str) -> dict[str, Any]:
+        for f in ("user_id", "prn", "graduation_year", "degree_program"):
+            if not payload.get(f):
+                raise bad_request(f"Missing required field: {f}")
+        aid = generate_uuidv7()
+        try:
+            self.conn.execute(
+                """
+                INSERT INTO alumni_placement__alumni (
+                    id, user_id, prn, graduation_year, degree_program, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (aid, payload["user_id"], payload["prn"], int(payload["graduation_year"]), payload["degree_program"], utc_now_iso()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise conflict(f"Alumni profile conflict: {exc}") from exc
+        record_tier1_audit(self.conn, module_id="MOD-16", action="alumni.profile.create", resource_type="alumni_profile", resource_id=aid, actor_user_id=actor_id, outcome="SUCCESS", correlation_id=correlation_id)
+        self.conn.commit()
+        return {"id": aid, "user_id": payload["user_id"], "prn": payload["prn"], "graduation_year": int(payload["graduation_year"])}
+
+    def list_alumni(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, user_id, prn, graduation_year, degree_program, created_at FROM alumni_placement__alumni ORDER BY graduation_year DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_opportunities(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, opportunity_code, employer_name, role_title, min_cgpa, status, created_at FROM alumni_placement__opportunities ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]

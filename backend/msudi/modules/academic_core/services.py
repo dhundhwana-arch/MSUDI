@@ -116,6 +116,12 @@ class OrgService:
 # ===========================================================================
 # MOD-02: Admission Management (`admissions` schema — RFC 9457 aligned)
 # ===========================================================================
+    def list_departments(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, academic_faculty_id, code, name, created_at FROM org__departments ORDER BY code ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class AdmissionService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -187,6 +193,18 @@ class AdmissionService:
 # ===========================================================================
 # MOD-03: Academic Management (`academic` schema)
 # ===========================================================================
+    def list_cycles(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, code, academic_year, status, created_at FROM admissions__cycles ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_applications(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, application_no, cycle_id, applicant_user_id, program_id, merit_score, document_status, status, created_at FROM admissions__applications ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class AcademicService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -264,6 +282,18 @@ class AcademicService:
 # ===========================================================================
 # MOD-06: Attendance Management (`attendance` schema — Tier 2 Version History + Exact Decimal)
 # ===========================================================================
+    def list_programs(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, department_id, code, name, degree_level, total_credits, created_at FROM academic__programs ORDER BY code ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_courses(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, program_id, course_code, title, credits, semester, created_at FROM academic__courses ORDER BY course_code ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class AttendanceService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -371,6 +401,12 @@ class AttendanceService:
 # ===========================================================================
 # MOD-04: Examination Management (`exam` schema — Attendance Gate + SoD Grade Approval)
 # ===========================================================================
+    def list_sessions(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, course_id, employee_id, session_date, weight, created_at FROM attendance__sessions ORDER BY session_date DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class ExamService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -471,6 +507,12 @@ class ExamService:
 # ===========================================================================
 # MOD-05: Fee & Financial Management (`finance` schema — Immutable Decimal Ledger)
 # ===========================================================================
+    def list_sessions(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, code, academic_term, min_attendance_pct, status, created_at FROM exam__sessions ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class FinanceService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -553,6 +595,40 @@ class FinanceService:
 # ===========================================================================
 # MOD-07: Faculty & Professor Portal (`faculty` schema — Read-Only MOD-08 Consumer)
 # ===========================================================================
+    def create_fee_structure(self, payload: dict[str, Any], *, actor_id: str, correlation_id: str) -> dict[str, Any]:
+        for f in ("program_id", "academic_term", "fee_head", "amount"):
+            if not payload.get(f):
+                raise bad_request(f"Missing required field: {f}")
+        amt = _parse_decimal(payload["amount"], "amount")
+        fid = generate_uuidv7()
+        currency = str(payload.get("currency", "INR")).upper()
+        try:
+            self.conn.execute(
+                """
+                INSERT INTO finance__fee_structures (
+                    id, program_id, academic_term, fee_head, amount, currency, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (fid, payload["program_id"], payload["academic_term"], payload["fee_head"], str(amt), currency, utc_now_iso()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise conflict(f"Fee structure conflict: {exc}") from exc
+        record_tier1_audit(self.conn, module_id="MOD-05", action="finance.fee_structure.create", resource_type="fee_structure", resource_id=fid, actor_user_id=actor_id, outcome="SUCCESS", correlation_id=correlation_id)
+        self.conn.commit()
+        return {"id": fid, "program_id": payload["program_id"], "academic_term": payload["academic_term"], "fee_head": payload["fee_head"], "amount": str(amt), "currency": currency}
+
+    def list_fee_structures(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, program_id, academic_term, fee_head, amount, currency, created_at FROM finance__fee_structures ORDER BY academic_term DESC, fee_head ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_invoices(self) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT id, invoice_no, student_id, academic_term, total_amount, paid_amount, status, created_at FROM finance__invoices ORDER BY created_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
 class FacultyPortalService:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
@@ -604,4 +680,41 @@ class FacultyPortalService:
             "designation": prof["designation"],
             "workloads_from_mod08": workloads,
             "timetable_from_mod08": timetable,
+            "academic_activities": [
+                dict(r)
+                for r in self.conn.execute(
+                    "SELECT id, activity_type, title, activity_date, created_at FROM faculty__academic_activities WHERE employee_id = ? ORDER BY activity_date DESC",
+                    (prof["id"],),
+                ).fetchall()
+            ],
         }
+
+    def record_activity(self, payload: dict[str, Any], *, actor_id: str, correlation_id: str) -> dict[str, Any]:
+        for f in ("employee_id", "activity_type", "title", "activity_date"):
+            if not payload.get(f):
+                raise bad_request(f"Missing required field: {f}")
+        aid = generate_uuidv7()
+        try:
+            self.conn.execute(
+                """
+                INSERT INTO faculty__academic_activities (
+                    id, employee_id, activity_type, title, activity_date, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (aid, payload["employee_id"], payload["activity_type"], payload["title"], payload["activity_date"], utc_now_iso()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise conflict(f"Faculty activity conflict: {exc}") from exc
+        record_tier1_audit(self.conn, module_id="MOD-07", action="faculty.activity.create", resource_type="faculty_activity", resource_id=aid, actor_user_id=actor_id, outcome="SUCCESS", correlation_id=correlation_id)
+        self.conn.commit()
+        return {"id": aid, "employee_id": payload["employee_id"], "activity_type": payload["activity_type"], "title": payload["title"], "activity_date": payload["activity_date"]}
+
+    def list_activities(self, user_id: str) -> list[dict[str, Any]]:
+        prof = self.conn.execute("SELECT id FROM faculty__profiles WHERE user_id = ?", (user_id,)).fetchone()
+        if not prof:
+            return []
+        rows = self.conn.execute(
+            "SELECT id, employee_id, activity_type, title, activity_date, created_at FROM faculty__academic_activities WHERE employee_id = ? ORDER BY activity_date DESC",
+            (prof["id"],),
+        ).fetchall()
+        return [dict(r) for r in rows]

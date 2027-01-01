@@ -3,7 +3,7 @@
 - **Project:** MSU DI — MSU Digital Infrastructure (*ONE UNIVERSITY. ONE DIGITAL INFRASTRUCTURE.*)
 - **Project Owner & Developer:** Divyesh Bambhaniya
 - **Frozen Requirements Baseline:** `MSU-DI-REQ-BL-2.0.0` (`v2.0.0-requirements-baseline`, commit `901df97`)
-- **Last Updated:** `2027-01-01` (Batch 05 — `SUB-AI-01` AI/RAG Subsystem, GitHub Actions CI & Developer/Admin Runbook; `20/20` Modules + `SUB-AI-01` Implemented)
+- **Last Updated:** `2027-01-01` (Phase 07A Immediate Hardening — Resolved `P6-FND-001`, `002`, `003`, `004`, `007`; `123` Routes, `41` Tests)
 
 > **Honesty & Scope Boundary Notice:** Visual UI/UX design, frontend implementation, Render deployment, production launch, and real MSU integrations are **strictly out of scope**. Only components with actual executable code and passing automated tests in this repository are marked `Complete` or `Partial`.
 
@@ -30,3 +30,10 @@
 | **`SUB-AI-01` AI/RAG Subsystem** | `backend/msudi/modules/ai_rag/`, `V005` (`ai_rag__knowledge_collections`, `ai_rag__indexed_document_refs`, `ai_rag__embedding_chunk_meta`, `ai_rag__rag_query_logs`, `ai_rag__citation_references`, `ai_rag__safety_guardrail_events`) | `POST /api/v1/ai/query`, `POST /api/v1/ai/helpdesk/classify`, `POST /api/v1/ai/discovery/search`, `GET /api/v1/ai/sources`, `POST /api/v1/ai/index/sync`, `POST /api/v1/ai/documents`, `GET /api/v1/ai/health` | `ai:query:execute`, `ai:helpdesk:assist`, `ai:discovery:read`, `ai:sources:read`, `ai:health:read`, `ai:index:admin` (MFA) | Uses local deterministic sparse embeddings + grounded extractive `SyntheticMockLLMProvider` (no paid/live LLM calls); `COR-08`, `3` P2 findings (`AUD-FND-012`, `015`, `016`), and `2` observations remain preserved/deferred |
 | **GitHub Actions CI** | `.github/workflows/ci.yml` | Runs on `push`/`pull_request` to `main`, installs `backend/requirements.txt`, executes `--strict-clean` validator, `compileall`, and full `unittest` suite | `permissions: { contents: read }` | CI execution verified upon push to GitHub `origin/main` |
 | **Operational Runbook** | `docs/07_OPERATIONS/PROTOTYPE_DEVELOPER_AND_ADMIN_RUNBOOK.md` | Covers Termux/desktop setup, env vars, migrations, startup, testing, AI config, ingestion, permissions, audit inspection, backups, troubleshooting, and security limits | N/A | Prototype-only scope; UI/UX and Render deployment remain strictly out of scope |
+
+## 3. Phase 06 Audit & Phase 07A Immediate Hardening
+
+| Phase | Milestone / Commit | Status | Summary |
+| :--- | :--- | :---: | :--- |
+| **Phase 06** | `5d5b3a2` (`docs/11_SYSTEM_INTEGRATION_AUDIT/`) | **Complete (`PASS WITH FINDINGS`)** | Read-only system integration & architecture audit of `v0.5.0-backend-prototype` (`4583c73`); identified `0` P0, `4` P1, `6` P2, `2` P3 findings + `3` observations. |
+| **Phase 07A** | Immediate Hardening (`docs/12_HARDENING/`) | **Complete (`5/5` Targeted Findings Resolved)** | Resolved `P6-FND-001` (runbook `build_fastapi_app` + alias), `P6-FND-002` (wired `5` unreferenced tables + `MOD-02`–`16` `GET` read endpoints; `123` routes, `0` collisions), `P6-FND-003` (`MOD-20` idempotent outbox dispatcher for all `11` event types), `P6-FND-004` (`DatabaseManager.open_readonly_connection()` + `MOD-20` read-only AI facade), and `P6-FND-007` (`faculty:workspace:read`, `placements:apply` RBAC guards). Verified via `tests/test_phase07a_hardening.py` (`41/41` passing in Python 3.11 + FastAPI/httpx). |

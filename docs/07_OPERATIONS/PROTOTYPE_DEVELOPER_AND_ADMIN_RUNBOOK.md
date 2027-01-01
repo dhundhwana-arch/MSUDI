@@ -75,7 +75,7 @@ Import `create_application()` from `backend.msudi.api.iam_routes` and invoke `ap
 
 ### Option B — FastAPI HTTP Server (When Optional Dependencies Are Installed)
 ```bash
-uvicorn backend.msudi.api.fastapi_app:create_fastapi_app --factory --host 127.0.0.1 --port 8000
+uvicorn backend.msudi.api.fastapi_app:build_fastapi_app --factory --host 127.0.0.1 --port 8000
 ```
 Verify readiness via `GET http://127.0.0.1:8000/api/v1/health`.
 

@@ -16,7 +16,7 @@ import hashlib
 import json
 import sqlite3
 import time
-from typing import Any
+from typing import Any, Callable
 
 from backend.msudi.core.audit import record_tier1_audit, utc_now_iso
 from backend.msudi.core.config import AppConfig
@@ -90,9 +90,11 @@ class AIRagService:
         embedding_provider: EmbeddingProvider | None = None,
         vector_store: VectorStore | None = None,
         llm_provider: LLMProvider | None = None,
+        public_source_provider: Callable[[], dict[str, list[dict[str, Any]]]] | None = None,
     ) -> None:
         self.conn = conn
         self.config = config
+        self.public_source_provider = public_source_provider
         self.embedding_provider: EmbeddingProvider = embedding_provider or DeterministicSparseEmbeddingProvider()
         self.vector_store: VectorStore = vector_store or SQLiteVectorStore(conn)
         self.llm_provider: LLMProvider = llm_provider or SyntheticMockLLMProvider()
@@ -306,12 +308,17 @@ class AIRagService:
         }
 
     def sync_public_sources(self, *, actor_id: str, correlation_id: str) -> dict[str, Any]:
-        """Read-only incremental sync from published MOD-17 policies and MOD-14 events (never mutates source tables)."""
+        """Read-only incremental sync via MOD-20 read-only facade (P6-FND-004 / FR-AI-001; zero direct domain SQL)."""
+        if self.public_source_provider is None:
+            raise ProblemError(
+                503,
+                "Service Unavailable",
+                "Read-only MOD-20 public source facade is not configured for SUB-AI-01.",
+                "https://msudi.local/problems/ai-source-facade-missing",
+            )
+        exported = self.public_source_provider()
         synced = 0
-        policies = self.conn.execute(
-            "SELECT id, policy_code, title, category, content_summary FROM governance__policies WHERE status = 'PUBLISHED'"
-        ).fetchall()
-        for p in policies:
+        for p in exported.get("policies", []):
             self.ingest_document(
                 {
                     "source_module": "MOD-17",
@@ -327,8 +334,7 @@ class AIRagService:
             )
             synced += 1
 
-        events = self.conn.execute("SELECT id, code, title, venue, event_date FROM events__items").fetchall()
-        for e in events:
+        for e in exported.get("events", []):
             self.ingest_document(
                 {
                     "source_module": "MOD-14",
@@ -344,7 +350,7 @@ class AIRagService:
             )
             synced += 1
 
-        return {"synced_documents": synced, "read_only_source_access": True}
+        return {"synced_documents": synced, "read_only_source_access": True, "source_facade": "MOD-20"}
 
     def query(
         self,

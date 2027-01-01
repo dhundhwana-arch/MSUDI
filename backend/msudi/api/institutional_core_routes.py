@@ -16,7 +16,8 @@ def register_institutional_core_routes(app: MSUDIBackendApp) -> None:
     gov = GovernanceService(conn)
     anl = AnalyticsService(conn)
     sec = SecurityAuditService(conn)
-    intg = IntegrationGatewayService(conn)
+    intg = IntegrationGatewayService(conn, db_manager=app.db)
+    app.integration_gateway = intg
 
     # MOD-17: /api/v1/governance/*
     app.add_route("POST", "/api/v1/governance/bodies", lambda r: (201, {"data": gov.create_body(r.body, actor_id=r.principal["sub"], correlation_id=r.correlation_id)}), required_permission="governance:manage")
@@ -53,4 +54,5 @@ def register_institutional_core_routes(app: MSUDIBackendApp) -> None:
     app.add_route("GET", "/api/v1/integration/health/ready", lambda r: (200, {"data": intg.integration_health(actor_id=r.principal["sub"])}), required_permission="integration:read")
     app.add_route("GET", "/api/v1/integration/ownership-matrix", lambda _r: (200, {"data": intg.ownership_matrix()}), required_permission="integration:read")
     app.add_route("GET", "/api/v1/integration/outbox", lambda r: (200, {"data": intg.list_outbox_events(r.query)}), required_permission="integration:read")
+    app.add_route("POST", "/api/v1/integration/outbox/dispatch", lambda r: (200, {"data": intg.dispatch_outbox_events(actor_id=r.principal["sub"], correlation_id=r.correlation_id, limit=int(r.body.get("limit", 100)))}), required_permission="integration:manage")
     app.add_route("GET", "/api/v1/integration/request-logs", lambda r: (200, {"data": intg.list_request_logs(r.query)}), required_permission="integration:read")

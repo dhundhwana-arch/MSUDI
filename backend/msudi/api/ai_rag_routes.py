@@ -7,7 +7,9 @@ from backend.msudi.modules.ai_rag.service import AIRagService
 
 
 def register_ai_rag_routes(app: MSUDIBackendApp) -> AIRagService:
-    ai = AIRagService(app.db.connection, app.config)
+    gateway = getattr(app, 'integration_gateway', None)
+    facade = gateway.export_public_ai_sources if gateway is not None else None
+    ai = AIRagService(app.db.connection, app.config, public_source_provider=facade)
     app.ai_rag_service = ai  # Exposed for deterministic provider injection in tests
 
     # 1. POST /api/v1/ai/query (FR-AI-001..005, FR-AI-010..015)

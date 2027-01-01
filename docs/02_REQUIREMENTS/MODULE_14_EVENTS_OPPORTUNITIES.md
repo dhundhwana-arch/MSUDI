@@ -22,7 +22,7 @@
 | **Author & Owner** | Divyesh Bambhaniya |
 | **Evidence Baseline** | Repository `origin/main` (Foundation `v1.0.0`, `WP-001`, `MOD-02`–`MOD-13`), Public `msubaroda.ac.in` Events & SSIP 2.0 Pages, IETF RFC 5545 (iCalendar), W3C WCAG 2.2, IETF RFC 9457, DPDP Act 2023 |
 | **Target Schema** | PostgreSQL `events` schema (with SQLite local Termux test parity) |
-| **API Prefix** | `/api/v1/events/*`, `/api/v1/opportunities/*`, `/api/v1/event-organizers/*` |
+| **API Prefix** | `/api/v1/events/*`, `/api/v1/events/opportunities/*`, `/api/v1/events/organizers/*` |
 | **UI / Visual Scope** | Strictly Excluded (Backend, Domain, Workflow, Data, API & Security Architecture Only) |
 
 ### Version History
@@ -246,7 +246,7 @@ stateDiagram-v2
 | `FR-EVT-061` | Discovery payloads shall support multilingual fields (`en`/`gu`/`hi`) with deterministic fallback to `en` and WCAG 2.2 accessibility metadata (plain-text summaries, alt-text fields for posters, captioning/accessibility-support indicators [`SRC-EVT-004`]). | System | Must | `TS-EVT-001` |
 | `FR-EVT-062` | Public/student discovery responses shall **never** expose private participant counts beyond safe capacity indicators (`seats_remaining` / `waitlist_open`) or any registrant personal details. | System | Must | `TS-EVT-014` |
 | `FR-EVT-063` | Tag-based indexing (`event_tags`) shall support cross-cutting discovery (e.g., `AI`, `SSIP`, `INTER_FACULTY`, `CULTURAL`, `SPORTS`) with controlled tag normalization. | `RL-V03`, `RL-V05` | Should | `TS-EVT-001` |
-| `FR-EVT-064` | Discovery endpoints shall expose a read-only feed consumable by `MOD-20` (AI University Assistant) restricted strictly to `PUBLISHED` and verified items so AI recommendations never surface unapproved drafts or unverified links. | `MOD-20`, System | Should | `TS-EVT-012` |
+| `FR-EVT-064` | Discovery endpoints shall expose a read-only feed consumable by `SUB-AI-01` (AI University Assistant) restricted strictly to `PUBLISHED` and verified items so AI recommendations never surface unapproved drafts or unverified links. | `MOD-20`, System | Should | `TS-EVT-012` |
 
 ## 14. Calendar and Scheduling
 
@@ -311,7 +311,7 @@ stateDiagram-v2
 | **`MOD-17`** | Administrative Management | Institutional governance & approval authority refs | Provides configurable approval scope policies for university-wide events. |
 | **`MOD-18`** | University Analytics | Approved aggregate engagement analytics | Receives anonymized `EventMetricSnapshot` batches (`k >= 10`, zero student PII). |
 | **`MOD-19`** | Cybersecurity & Digital Trust | Malware scanning, URL/phishing blocklist & security incidents | Scans event attachments, validates external URLs, receives fraud/phishing escalations. |
-| **`MOD-20`** | AI University Assistant | Read-only opportunity discovery assistance | Queries `PUBLISHED` & `VERIFIED_*` discovery feed only (`FR-EVT-064`). |
+| **`SUB-AI-01`** | AI University Assistant | Read-only opportunity discovery assistance | Queries `PUBLISHED` & `VERIFIED_*` discovery feed only (`FR-EVT-064`). |
 
 ### 17.2 Mandatory Ownership Boundaries
 
@@ -427,8 +427,8 @@ MOD-14 defines **`44` conceptual REST endpoints** (`/api/v1/*`, JSON UTF-8, `MOD
 
 | # | Method | Endpoint | Purpose | Authorized Roles | Request / Response Summary | Validation, Errors & Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `POST` | `/api/v1/event-organizers` | Register an organizer profile with `MOD-08`/`MOD-07` refs. | `RL-V01`–`RL-V04` | **Req:** `department_id`, `faculty_sponsor_subject_id?`, `organizer_type`. **Res:** `201 Created`. | Validates `MOD-08`/`MOD-07` refs (`422`). Audit: `ORGANIZER_REGISTERED`. |
-| 2 | `POST` | `/api/v1/event-organizers/{id}/verify` | Verify, suspend, or revoke an organizer profile. | `RL-V04`, `RL-V05` | **Req:** `decision`, `reason`. **Res:** `200 OK`. | Dept-scoped for `RL-V04` (`403`). Audit: `ORGANIZER_VERIFIED`. |
+| 1 | `POST` | `/api/v1/events/organizers` | Register an organizer profile with `MOD-08`/`MOD-07` refs. | `RL-V01`–`RL-V04` | **Req:** `department_id`, `faculty_sponsor_subject_id?`, `organizer_type`. **Res:** `201 Created`. | Validates `MOD-08`/`MOD-07` refs (`422`). Audit: `ORGANIZER_REGISTERED`. |
+| 2 | `POST` | `/api/v1/events/organizers/{id}/verify` | Verify, suspend, or revoke an organizer profile. | `RL-V04`, `RL-V05` | **Req:** `decision`, `reason`. **Res:** `200 OK`. | Dept-scoped for `RL-V04` (`403`). Audit: `ORGANIZER_VERIFIED`. |
 | 3 | `POST` | `/api/v1/events` | Create a new event in `DRAFT` state. | `RL-V03`, `RL-V04`, `RL-V05` | **Req:** Event metadata, schedule, venue ref, capacity, eligibility rules. **Res:** `201 Created` (`event_id`, `event_code`). | Verified organizer required; temporal invariant checks (`422`). Audit: `EVENT_CREATED`. |
 | 4 | `GET` | `/api/v1/events` | Search & discover published events with facets & cursor pagination. | `RL-V01`–`RL-V09` | **Query:** `q`, `category`, `dept_id`, `mode`, `from`, `to`, `eligible_only`, `sort`, `cursor`. **Res:** `200 OK`. | Excludes drafts/expired for `RL-V01`; zero private roster data. |
 | 5 | `GET` | `/api/v1/events/{event_id}` | Retrieve full event details, capacity availability & schedule. | `RL-V01`–`RL-V08` | **Res:** `200 OK` + `ETag` (`seats_remaining`, `waitlist_open`). | Drafts restricted to organizer/reviewers (`403`/`404`). |
@@ -465,15 +465,15 @@ MOD-14 defines **`44` conceptual REST endpoints** (`/api/v1/*`, JSON UTF-8, `MOD
 
 | # | Method | Endpoint | Purpose | Authorized Roles | Request / Response Summary | Validation, Errors & Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 29 | `POST` | `/api/v1/opportunities` | Submit a new institutional or external opportunity (`PENDING_REVIEW`). | `RL-V03`, `RL-V04`, `RL-V05`, `RL-V06` | **Req:** Title, category, provider, deadlines, `official_source_url`, eligibility rules. **Res:** `201 Created`. | HTTPS & `MOD-19` URL safety check (`422`). Audit: `OPPORTUNITY_SUBMITTED`. |
-| 30 | `GET` | `/api/v1/opportunities` | Search & filter verified active opportunities (sorted by deadline). | `RL-V01`–`RL-V09`, `MOD-20` | **Query:** `q`, `category`, `verification_status`, `remote`, `deadline_before`, `cursor`. **Res:** `200 OK`. | Returns `VERIFIED_*` & non-expired only for `RL-V01`/`MOD-20`. |
-| 31 | `GET` | `/api/v1/opportunities/{opp_id}` | Retrieve full opportunity details, deadlines & verification badge. | `RL-V01`–`RL-V08` | **Res:** `200 OK` (always includes `verification_status` + disclaimer code). | Drafts/unverified restricted to reviewers (`403`/`404`). |
-| 32 | `POST` | `/api/v1/opportunities/{opp_id}/verify` | Assign verification status (`VERIFIED_INSTITUTIONAL` / `VERIFIED_EXTERNAL` / `UNVERIFIED`). | `RL-V06` (Inst), `RL-V08` (Ext) | **Req:** `assigned_status`, `url_safety_checked`, `remarks`. **Res:** `200 OK`. | Enforces `SoD-EVT-02` (`403` self-verify). Audit: `OPPORTUNITY_VERIFIED`. |
-| 33 | `POST` | `/api/v1/opportunities/{opp_id}/publish` | Publish a verified opportunity to student discovery. | `RL-V06`, `RL-V08`, `RL-V05` | **Res:** `200 OK` (`PUBLISHED`). | Blocked if `verification_status NOT IN ('VERIFIED_INSTITUTIONAL','VERIFIED_EXTERNAL')` (`409`). Audit: `OPPORTUNITY_PUBLISHED`. |
-| 34 | `POST` | `/api/v1/opportunities/{opp_id}/withdraw` | Withdraw an expired, cancelled, or unsafe opportunity. | `RL-V05`, `RL-V06`, `RL-V08` | **Req:** `withdraw_reason`, `security_flag?`. **Res:** `200 OK` (`WITHDRAWN`). | Alerts `MOD-19` if `security_flag=true`. Audit: `OPPORTUNITY_WITHDRAWN`. |
-| 35 | `POST` | `/api/v1/opportunities/{opp_id}/bookmark` | Bookmark an opportunity and configure optional deadline reminder. | `RL-V01` | **Req:** `remind_before_hours?`. **Res:** `201 Created`. | Idempotent per `(opp_id, student)`. |
-| 36 | `DELETE` | `/api/v1/opportunities/{opp_id}/bookmark` | Remove a saved opportunity bookmark. | `RL-V01` (Own) | **Res:** `204 No Content`. | Strict ownership check. |
-| 37 | `POST` | `/api/v1/opportunities/{opp_id}/track-application` | Log personal opaque reference when initiating external/module application. | `RL-V01` | **Req:** `notes?`. **Res:** `201 Created`. | Zero external credentials or resumes stored. |
+| 29 | `POST` | `/api/v1/events/opportunities` | Submit a new institutional or external opportunity (`PENDING_REVIEW`). | `RL-V03`, `RL-V04`, `RL-V05`, `RL-V06` | **Req:** Title, category, provider, deadlines, `official_source_url`, eligibility rules. **Res:** `201 Created`. | HTTPS & `MOD-19` URL safety check (`422`). Audit: `OPPORTUNITY_SUBMITTED`. |
+| 30 | `GET` | `/api/v1/events/opportunities` | Search & filter verified active opportunities (sorted by deadline). | `RL-V01`–`RL-V09`, `MOD-20` | **Query:** `q`, `category`, `verification_status`, `remote`, `deadline_before`, `cursor`. **Res:** `200 OK`. | Returns `VERIFIED_*` & non-expired only for `RL-V01`/`MOD-20`. |
+| 31 | `GET` | `/api/v1/events/opportunities/{opp_id}` | Retrieve full opportunity details, deadlines & verification badge. | `RL-V01`–`RL-V08` | **Res:** `200 OK` (always includes `verification_status` + disclaimer code). | Drafts/unverified restricted to reviewers (`403`/`404`). |
+| 32 | `POST` | `/api/v1/events/opportunities/{opp_id}/verify` | Assign verification status (`VERIFIED_INSTITUTIONAL` / `VERIFIED_EXTERNAL` / `UNVERIFIED`). | `RL-V06` (Inst), `RL-V08` (Ext) | **Req:** `assigned_status`, `url_safety_checked`, `remarks`. **Res:** `200 OK`. | Enforces `SoD-EVT-02` (`403` self-verify). Audit: `OPPORTUNITY_VERIFIED`. |
+| 33 | `POST` | `/api/v1/events/opportunities/{opp_id}/publish` | Publish a verified opportunity to student discovery. | `RL-V06`, `RL-V08`, `RL-V05` | **Res:** `200 OK` (`PUBLISHED`). | Blocked if `verification_status NOT IN ('VERIFIED_INSTITUTIONAL','VERIFIED_EXTERNAL')` (`409`). Audit: `OPPORTUNITY_PUBLISHED`. |
+| 34 | `POST` | `/api/v1/events/opportunities/{opp_id}/withdraw` | Withdraw an expired, cancelled, or unsafe opportunity. | `RL-V05`, `RL-V06`, `RL-V08` | **Req:** `withdraw_reason`, `security_flag?`. **Res:** `200 OK` (`WITHDRAWN`). | Alerts `MOD-19` if `security_flag=true`. Audit: `OPPORTUNITY_WITHDRAWN`. |
+| 35 | `POST` | `/api/v1/events/opportunities/{opp_id}/bookmark` | Bookmark an opportunity and configure optional deadline reminder. | `RL-V01` | **Req:** `remind_before_hours?`. **Res:** `201 Created`. | Idempotent per `(opp_id, student)`. |
+| 36 | `DELETE` | `/api/v1/events/opportunities/{opp_id}/bookmark` | Remove a saved opportunity bookmark. | `RL-V01` (Own) | **Res:** `204 No Content`. | Strict ownership check. |
+| 37 | `POST` | `/api/v1/events/opportunities/{opp_id}/track-application` | Log personal opaque reference when initiating external/module application. | `RL-V01` | **Req:** `notes?`. **Res:** `201 Created`. | Zero external credentials or resumes stored. |
 | 38 | `POST` | `/api/v1/events/{event_id}/feedback` | Submit post-event participant or organizer feedback. | `RL-V01` (Attended), `RL-V02`, `RL-V03` | **Req:** `overall_rating`, `content_rating`, `org_rating`, `comment_text?`. **Res:** `201 Created`. | Requires `CHECKED_IN`/`COMPLETED` (`403`); `409` duplicate. Audit: `FEEDBACK_SUBMITTED`. |
 | 39 | `GET` | `/api/v1/events/{event_id}/feedback/summary` | Retrieve anonymized aggregate feedback ratings (`k >= 10`). | `RL-V03` (Own), `RL-V04`, `RL-V05`, `RL-V09` | **Res:** `200 OK` aggregate scores (`suppressed_small_n` if `< 10`). | Zero student PII returned. |
 | 40 | `POST` | `/api/v1/events/feedback/{feedback_id}/moderate` | Hide abusive/spam feedback text while preserving audit hash. | `RL-V04`, `RL-V05` | **Req:** `moderation_action`, `reason`. **Res:** `200 OK`. | Audit: `FEEDBACK_MODERATED`. |
@@ -653,7 +653,7 @@ All APIs return **IETF RFC 9457 Problem Details** (`SRC-EVT-005`) without leakin
 | `TS-EVT-009` | Event rescheduling & iCal | `RL-V07` reschedules event; student downloads `.ics`. | `sequence_no` increments; `.ics` reflects new UTC/`Asia/Kolkata` times; `MOD-13` alerted. | `Planned` |
 | `TS-EVT-010` | Event & opportunity expiry | Scheduler runs past `expires_at` / `reg_close_at`. | Registration closes automatically; expired opportunity moves to `EXPIRED` & leaves active feed. | `Planned` |
 | `TS-EVT-011` | Opportunity verification & `SoD-EVT-02` | Submitter tries self-verifying external opportunity; `RL-V08` verifies & publishes. | Self-verify `403`; `RL-V08` sets `VERIFIED_EXTERNAL` & publishes. | `Planned` |
-| `TS-EVT-012` | Unverified opportunity labeling | Query public discovery & `MOD-20` feed with 1 `PENDING_REVIEW` and 1 `VERIFIED_EXTERNAL` item. | Pending hidden; external item carries explicit `VERIFIED_EXTERNAL` & non-MSU disclaimer. | `Planned` |
+| `TS-EVT-012` | Unverified opportunity labeling | Query public discovery & `SUB-AI-01` feed with 1 `PENDING_REVIEW` and 1 `VERIFIED_EXTERNAL` item. | Pending hidden; external item carries explicit `VERIFIED_EXTERNAL` & non-MSU disclaimer. | `Planned` |
 | `TS-EVT-013` | External URL validation | Submit `http://`, private IP `https://127.0.0.1`, and blocklisted phishing URL. | All rejected `422`; compromised active posting `WITHDRAWN` alerts `MOD-19`. | `Planned` |
 | `TS-EVT-014` | Unauthorized participant-list access | `RL-V01`, unrelated `RL-V03`, and `RL-V10` call `GET /events/{id}/participants`. | All receive `403 Forbidden`; `ACCESS_DENIED` logged. | `Planned` |
 | `TS-EVT-015` | Feedback submission & `k`-anonymity | Unregistered user tries rating; `5` attended users submit anonymous feedback. | Unregistered `403`; duplicate `409`; summary returns `suppressed_small_n: true`. | `Planned` |
@@ -736,7 +736,7 @@ All APIs return **IETF RFC 9457 Problem Details** (`SRC-EVT-005`) without leakin
 
 ## 32. Future Enhancements
 
-1. **AI-Personalized Opportunity Discovery (`MOD-20`):** Opt-in multilingual recommendation ranking matching a student's academic programme (`MOD-03`) and bookmarks against `VERIFIED_*` opportunities.
+1. **AI-Personalized Opportunity Discovery (`SUB-AI-01`):** Opt-in multilingual recommendation ranking matching a student's academic programme (`MOD-03`) and bookmarks against `VERIFIED_*` opportunities.
 2. **Open Badges 3.0 / W3C Verifiable Credential Export:** Optional cryptographically signed digital badge export layered atop `EventCertificateReference`.
 3. **Co-Curricular Portfolio Integration (`MOD-16`):** Student-authorized sharing of verified MOD-14 participation references with `MOD-16` placement profiles.
 4. **QR / Offline-Resilient Check-In Sync:** Signed offline check-in token batch verification for large outdoor sports or cultural venues with intermittent Wi-Fi.
@@ -754,3 +754,5 @@ All APIs return **IETF RFC 9457 Problem Details** (`SRC-EVT-005`) without leakin
 | **VERIFIED_EXTERNAL** | Verification status for an external opportunity vetted by `RL-V08` for URL/provider safety, explicitly labeled as not operated or endorsed by MSU. |
 | **VERIFIED_INSTITUTIONAL** | Verification status for an opportunity officially offered or vetted by an authorized university unit. |
 | **Waitlist FIFO Promotion** | Deterministic promotion of the lowest-position waitlisted registration (`event_waitlists`) when a confirmed participant cancels. |
+
+> **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-03: `/api/v1/events/opportunities` -> `/api/v1/events/opportunities` (10 occurrences); COR-03: `/api/v1/events/organizers` -> `/api/v1/events/organizers` (3 occurrences); COR-04: Realigned `4` AI Assistant references from `MOD-20` -> `SUB-AI-01`) without altering unrelated functional requirements.

@@ -17,7 +17,7 @@
 | **Developer / Project Owner** | Divyesh Bambhaniya |
 | **Repository** | `https://github.com/dhundhwana-arch/MSUDI` (branch `main`) |
 | **Target Schema** | `analytics` (PostgreSQL primary; SQLite local Termux test parity) |
-| **Primary Dependencies** | `MOD-01` through `MOD-17`, `MOD-19` (Cybersecurity, Privacy & Audit Governance), `MOD-20` (AI Services & Integration) |
+| **Primary Dependencies** | `MOD-01` through `MOD-17`, `MOD-19` (Cybersecurity, Privacy & Audit Governance), `SUB-AI-01` (AI/RAG Subsystem) |
 | **UI/UX Status** | Strictly deferred — zero visual themes, layouts, colors, typography, or frontend code specified |
 
 ### Revision History
@@ -79,7 +79,7 @@ The following capabilities are explicitly **excluded** from `MOD-18`:
 2. **Payment Processing & Accounting Ledgers:** All fee invoicing, payment collection, gateway reconciliation, refunds, and accounting ledgers remain strictly in `MOD-05`.
 3. **Central Security, IAM & Master Audit Vault:** Authentication, master identity federation, security incident response, and immutable platform audit storage remain strictly in `MOD-01` and `MOD-19`.
 4. **Notification Dispatch Engine:** `MOD-18` emits alert and scheduled-report distribution payloads to `MOD-13`; it does not directly send emails, SMS, or push notifications.
-5. **AI/RAG Chatbots & Predictive ML Training Pipelines:** Conversational AI, multilingual RAG retrieval, and generative summarization belong to `MOD-20` (which may consume approved `MOD-18` aggregated views).
+5. **AI/RAG Chatbots & Predictive ML Training Pipelines:** Conversational AI, multilingual RAG retrieval, and generative summarization belong to `SUB-AI-01` (which may consume approved `MOD-18` aggregated views).
 6. **UI/UX Visual Design & Frontend Implementation:** Visual dashboard layouts, chart styling, color palettes, typography, HTML/CSS/JS code, and wireframes are excluded and deferred to the dedicated UI/UX design phase.
 7. **Live University Data Integration:** Connecting to official MSU Baroda production servers, real student databases, or external government submission portals (live AISHE/NIRF/NAAC APIs) is out of scope for this independent prototype specification.
 
@@ -434,7 +434,7 @@ The following `100` testable functional requirements (`FR-ANL-001`–`FR-ANL-100
 | `FR-ANL-081` | The system shall allow `RL-N04` (Data Analyst) to run governed, read-only parameterized queries against approved marts with mandatory privacy filters injected by the query engine. | Should |
 | `FR-ANL-082` | The system shall maintain `AnalyticsQueryLog` capturing requester ID, role, endpoint, normalized filter hash, execution time, row count, and suppression trigger count. | Must |
 | `FR-ANL-083` | The system shall provide comparison endpoints supporting side-by-side period comparisons (`YoY`, `Semester-over-Semester`) only across compatible `KPIVersion` and `period_type` values. | Should |
-| `FR-ANL-084` | The system shall expose read-only approved aggregate views to `MOD-20` (AI Services) through the same privacy, RBAC, and suppression layer as human users. | Should |
+| `FR-ANL-084` | The system shall expose read-only approved aggregate views to `SUB-AI-01` (AI/RAG Subsystem) through the same privacy, RBAC, and suppression layer as human users. | Should |
 
 ### Category F — Security, Privacy, Monitoring & Audit (`FR-ANL-085`–`FR-ANL-100`)
 
@@ -789,7 +789,7 @@ All endpoints are versioned under `/api/v1/analytics/*`, enforce TLS 1.3, JWT/RB
 | `MOD-02`–`MOD-17` Operational Domains | `MOD-02..17` → `MOD-18` | Read-Only Batch/Incremental/Outbox Feeds (*Documented* in `MOD-02`–`17`; *Not Yet Implemented*) | Schema-validated, PII-scrubbed aggregates, snapshots, and conformed dimensions | `MOD-18` never writes back to `MOD-02`–`MOD-17`; upstream retains sole data ownership. |
 | `MOD-13` Notifications | `MOD-18` → `MOD-13` | Async Event Dispatch (*Documented*) | `AnalyticsAlertEvent` & `ReportDistributionReference` payloads (links only) | Never embed `Tier 3`/`Tier 4` figures or attachments directly in email/SMS bodies. |
 | `MOD-19` Cybersecurity, Privacy & Audit | `MOD-18` → `MOD-19` | Immutable Audit & Security Event Stream (*Proposed/Foundation*) | `AnalyticsAuditReference`, unauthorized access, query-differencing alerts, export logs | `MOD-19` remains sole central security/audit vault; `MOD-18` does not build a competing SIEM. |
-| `MOD-20` AI Services & Integration | `MOD-18` → `MOD-20` | Governed Read-Only Aggregate API (*Proposed*) | Approved `KPIResult` & public/internal aggregate summaries (`k`-suppressed) | `MOD-20` receives the exact same RLS/CLS/k-anonymity protections; zero raw PII indexing. |
+| `SUB-AI-01` (AI/RAG Subsystem) via `MOD-20` Gateway | `MOD-18` → `MOD-20` | Governed Read-Only Aggregate API (*Proposed*) | Approved `KPIResult` & public/internal aggregate summaries (`k`-suppressed) | `MOD-20` receives the exact same RLS/CLS/k-anonymity protections; zero raw PII indexing. |
 
 ```mermaid
 flowchart LR
@@ -800,7 +800,7 @@ flowchart LR
     M15["MOD-15..17 Research, Placement, Governance"] -->|"Verification & Confidentiality Tagged Feeds"| M18
     M18 -->|"Alert & Report Link Payloads"| M13["MOD-13 Notifications"]
     M18 -->|"Security, Export & Governance Audit Events"| M19["MOD-19 Cybersecurity & Central Audit"]
-    M18 -->|"Approved Aggregate KPI Views"| M20["MOD-20 AI Services (RAG)"]
+    M18 -->|"Approved Aggregate KPI Views"| M20["SUB-AI-01 AI/RAG Subsystem"]
 ```
 
 ## 26. Security and Privacy
@@ -967,7 +967,7 @@ Using **100% synthetic** cohort data for synthetic department `DEPT-SYN-CS` (`Ac
 
 ### 33.1 Explicit Assumptions (`ASM-ANL-01`–`ASM-ANL-10`)
 
-1. `ASM-ANL-01`: `MOD-18` is **Analytics & Institutional Intelligence**, `MOD-19` is **Cybersecurity, Privacy & Audit Governance**, and `MOD-20` is **AI Services & Platform Integration** (reconciling the historical numbering in `UNIVERSITY_ECOSYSTEM_RESEARCH_REGISTER.md`).
+1. `ASM-ANL-01`: `MOD-18` is **Analytics & Institutional Intelligence**, `MOD-19` is **Cybersecurity, Privacy & Audit Governance**, and `SUB-AI-01` is **AI Services & Platform Integration** (reconciling the historical numbering in `UNIVERSITY_ECOSYSTEM_RESEARCH_REGISTER.md`).
 2. `ASM-ANL-02`: All `MOD-01`–`MOD-17` feeds are currently specification-stage contracts; mock synthetic adapters will be used until upstream modules are implemented.
 3. `ASM-ANL-03`: Indian Financial Year (`01 April`–`31 March`) governs `MOD-05` and `MOD-15` financial periods, while Academic Years/Semesters govern `MOD-03`, `MOD-04`, `MOD-06`, and `MOD-07`.
 4. `ASM-ANL-04`: `Asia/Kolkata` (`IST`, `UTC+05:30`) is the institutional reporting timezone while all persisted timestamps use ISO 8601 UTC.
@@ -990,7 +990,7 @@ Using **100% synthetic** cohort data for synthetic department `DEPT-SYN-CS` (`Ac
 | `ORQ-ANL-006` | What retention duration (`7` vs. `10` years vs. permanent) is required for frozen institutional `KPIResult` snapshots and `AnalyticsQueryLog` archives under institutional records policy? |
 | `ORQ-ANL-007` | At what verified data volume or concurrent-user threshold should MSU DI transition `MOD-18` reads from the primary PostgreSQL instance to a dedicated streaming read replica? |
 | `ORQ-ANL-008` | What exact query-differencing overlap threshold (`max_query_overlap_ratio` and rolling window duration) balances legitimate analyst exploration against inference protection? |
-| `ORQ-ANL-009` | Should `MOD-20` (AI Services) be restricted strictly to `Tier 1`/`Tier 2` public/internal KPI aggregates, or also support role-scoped `Tier 3` natural-language Q&A via actor-impersonated RLS? |
+| `ORQ-ANL-009` | Should `SUB-AI-01` (AI/RAG Subsystem) be restricted strictly to `Tier 1`/`Tier 2` public/internal KPI aggregates, or also support role-scoped `Tier 3` natural-language Q&A via actor-impersonated RLS? |
 | `ORQ-ANL-010` | How should multi-year programme structural changes (e.g., NEP 2020 3-year vs. 4-year honours exit tracks) be normalized in `KPI-ACAD-004` (On-Time Programme Completion Rate)? |
 | `ORQ-ANL-011` | Which external calendar/holiday feed (`MOD-14` or `MOD-17`) should serve as the authoritative source for business-day turnaround calculations (`KPI-ADM-003`, `KPI-GOV-002`)? |
 | `ORQ-ANL-012` | Should differential privacy noise injection be evaluated as a Phase-2 enhancement for public-facing open-data institutional portals? |
@@ -999,7 +999,7 @@ Using **100% synthetic** cohort data for synthetic department `DEPT-SYN-CS` (`Ac
 
 1. **Streaming Read-Replica Offloading (Phase 3):** Route all `MOD-18` serving queries to a dedicated PostgreSQL read replica per `DATABASE_STRATEGY.md`.
 2. **Differential Privacy for Public Open-Data Portals:** Optional calibrated noise mechanisms for `Tier 1 Public` institutional transparency portals.
-3. **Governed AI-Assisted Natural-Language Analytics (`MOD-20` Integration):** Allow executives and department heads to ask multilingual (EN/GU/HI) questions translated strictly into allowlisted `KPIRegistry` API calls.
+3. **Governed AI-Assisted Natural-Language Analytics (`SUB-AI-01` Integration):** Allow executives and department heads to ask multilingual (EN/GU/HI) questions translated strictly into allowlisted `KPIRegistry` API calls.
 4. **Early-Warning Academic Risk Modeling:** Explainable, bias-audited cohort risk indicators combining `MOD-03`, `MOD-04`, and `MOD-06` aggregates under strict ethical review.
 5. **Automated Regulatory Schema Adapters:** Versioned export mappers tracking annual schema updates to AISHE Web DCF, NIRF, and NAAC/IQAC templates.
 
@@ -1044,3 +1044,5 @@ Using **100% synthetic** cohort data for synthetic department `DEPT-SYN-CS` (`Ac
 | `SRC-ANL-007` | The Digital Personal Data Protection Act, 2023 (MeitY, Government of India) | `E1` | `https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf` | `2027-01-01` |
 | `SRC-ANL-008` | The Maharaja Sayajirao University of Baroda — About IQAC (Public Institutional Reference) | `E1` | `https://msubaroda.ac.in/AboutIQAC` | `2027-01-01` |
 | `SRC-ANL-009` | MSU DI Project Repository (`MASTER_SRS.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_STRATEGY.md`, `PRIVACY_POLICY_DESIGN.md`, `MOD-02`–`MOD-17`) | `E4` | `https://github.com/dhundhwana-arch/MSUDI` | `2027-01-01` |
+
+> **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-04: Realigned `8` AI Assistant references from `SUB-AI-01` -> `SUB-AI-01`) without altering unrelated functional requirements.

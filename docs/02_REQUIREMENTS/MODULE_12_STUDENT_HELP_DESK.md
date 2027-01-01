@@ -22,7 +22,7 @@
 | **Author & Owner** | Divyesh Bambhaniya |
 | **Evidence Baseline** | Repository `origin/main` (Foundation `v1.0.0`, `WP-001`, `MOD-02` through `MOD-11`), Public `msubaroda.ac.in` Help Centre & Cell Disclosures, UGC Regulations 2023, ISO/IEC 20000-1:2018, OWASP Cheat Sheet Series, DPDP Act 2023 |
 | **Target Schema** | PostgreSQL `helpdesk` schema (with SQLite local Termux test parity) |
-| **API Prefix** | `/api/v1/helpdesk/*`, `/api/v1/service-catalogue/*`, `/api/v1/knowledge-base/*`, `/api/v1/helpdesk-handoffs/*` |
+| **API Prefix** | `/api/v1/helpdesk/*`, `/api/v1/helpdesk/service-catalogue/*`, `/api/v1/helpdesk/knowledge-base/*`, `/api/v1/helpdesk/handoffs/*` |
 | **UI / Visual Scope** | Strictly Excluded (Backend, Domain, Data, API, Security & Workflow Architecture Only) |
 
 ### Version History
@@ -40,7 +40,7 @@ MOD-12 operationalizes the core service principle: **One Student Request → Cor
 1. **Unified Service Intake & Configurable Service Catalogue:** `14` configurable university service categories (`CAT-HLP-01`–`CAT-HLP-14`) mapping student requests to owning modules and institutional departments without hardcoding unverified MSU internal structures.
 2. **Deterministic 13-State Ticket Lifecycle & SLA Engine:** Strict state-machine transitions (`DRAFT` through `CLOSED`/`CANCELLED`), configurable P1–P4 priorities, holiday-aware business calendars, automatic SLA pause/resume (`WAITING_FOR_STUDENT`), and 4-tier escalation (`Level 0`–`Level 3`).
 3. **Strict Module Ownership & Privacy Boundaries:** MOD-12 owns **only** tickets, service catalogue definitions, queues, routing, SLA records, knowledge-base articles, and service-quality feedback. It never duplicates authoritative admission, exam, fee-ledger, attendance, scholarship, hostel, or library records, and enforces **Secure Handoff References** so sensitive medical, welfare, statutory-grievance, financial-credential, or cybersecurity details are never stored inside generic helpdesk tickets.
-4. **Explainable Human-in-the-Loop AI Assistance:** Optional multilingual (`English`, `Gujarati`, `Hindi`) classification, duplicate detection, and FAQ recommendations via `MOD-20` that remain strictly advisory unless explicitly policy-authorized, with zero autonomous disciplinary, welfare, or financial decision-making.
+4. **Explainable Human-in-the-Loop AI Assistance:** Optional multilingual (`English`, `Gujarati`, `Hindi`) classification, duplicate detection, and FAQ recommendations via `SUB-AI-01` that remain strictly advisory unless explicitly policy-authorized, with zero autonomous disciplinary, welfare, or financial decision-making.
 5. **Implementation-Ready Architecture:** `100` testable functional requirements (`FR-HLP-001`–`FR-HLP-100`), `13` non-functional requirements (`NFR-HLP-001`–`NFR-HLP-013`), `12` RBAC roles (`RL-H01`–`RL-H12`) with `4` Segregation of Duties rules, `32` conceptual entities in the `helpdesk` schema, `42` REST API endpoints, `25` detailed workflows (`WF-HLP-01`–`WF-HLP-25`), `4` Mermaid diagrams, `13` operational analytics metrics, `20` synthetic test scenarios (`Planned`), and `12` open institutional research questions.
 
 ## 3. Purpose and Objectives
@@ -66,7 +66,7 @@ MOD-12 encompasses the following backend, domain, data, integration, and governa
 
 1. **Student Request Lifecycle Management:** Ticket intake, reference-ID generation, category/subcategory selection, faculty/department scoping, secure attachment metadata/scanning references, status tracking, student-visible conversation threads, conditional reopening, cancellation, and resolution feedback.
 2. **Configurable Service Catalogue:** Full CRUD and versioning for university service categories, subcategories, owning departments/modules, eligibility rules, required payload schemas, permitted attachment MIME types, proposed SLA policies, and escalation owners.
-3. **Explainable Classification & Routing Engine:** Rule-based deterministic routing with optional AI-assisted multilingual (`EN`/`GU`/`HI`) classification, duplicate detection, FAQ suggestion, and summarization via `MOD-20` under strict confidence thresholds and human review.
+3. **Explainable Classification & Routing Engine:** Rule-based deterministic routing with optional AI-assisted multilingual (`EN`/`GU`/`HI`) classification, duplicate detection, FAQ suggestion, and summarization via `SUB-AI-01` under strict confidence thresholds and human review.
 4. **Queue, Assignment & Workload Management:** Department queues, service-owner routing, individual agent assignment/reassignment, inter-departmental transfers, optimistic-concurrency conflict handling, and unassigned ticket monitoring.
 5. **Priority, Business Calendar, SLA & Escalation Engine:** Configurable P1–P4 priorities, institutional working hours and holiday calendars, SLA clock start/pause/resume/breach evaluation, and 4-tier (`L0`–`L3`) escalation workflows.
 6. **Knowledge Base & FAQ Governance:** Multilingual article authoring, peer review, formal approval, versioning, scheduled publication/expiry, full-text search, related-article linking, and student helpfulness feedback.
@@ -182,8 +182,8 @@ MOD-12 specifies `100` testable functional requirements (`FR-HLP-001`–`FR-HLP-
 | Req ID | Requirement Statement | Primary Actors | Priority | Verification |
 | :--- | :--- | :--- | :--- | :--- |
 | `FR-HLP-035` | The system shall classify every submitted ticket across 8 dimensions: `service_category`, `owning_department_id`, `request_type` (`ENQUIRY`, `SERVICE_REQUEST`, `INCIDENT`, `GRIEVANCE_ROUTING`), `priority`, `complexity` (`LOW`, `MEDIUM`, `HIGH`), `required_expertise`, `student_visibility`, and `escalation_eligibility`. | `RL-H02`, System | Must | `TS-HLP-001` |
-| `FR-HLP-036` | The system shall provide a deterministic rule-based classification engine that operates with zero dependency on external AI models so core helpdesk operations remain 100% functional if `MOD-20` is unavailable. | System | Must | `TS-HLP-001` |
-| `FR-HLP-037` | When `MOD-20` (AI University Assistant) is enabled, the system may invoke an asynchronous advisory classification call supporting `English`, `Gujarati`, and `Hindi` text to recommend category, department, priority, and top-3 KB articles. | System, `MOD-20` | Should | `TS-HLP-011` |
+| `FR-HLP-036` | The system shall provide a deterministic rule-based classification engine that operates with zero dependency on external AI models so core helpdesk operations remain 100% functional if `SUB-AI-01` is unavailable. | System | Must | `TS-HLP-001` |
+| `FR-HLP-037` | When `SUB-AI-01` (AI University Assistant) is enabled, the system may invoke an asynchronous advisory classification call supporting `English`, `Gujarati`, and `Hindi` text to recommend category, department, priority, and top-3 KB articles. | System, `SUB-AI-01` | Should | `TS-HLP-011` |
 | `FR-HLP-038` | Every AI classification or routing recommendation shall be persisted in `ticket_classification_proposals` with `model_version`, `confidence_score` (`0.00`–`1.00`), `explanation_tags`, and `review_status` (`PENDING`, `ACCEPTED`, `OVERRIDDEN`, `REJECTED`). | System | Must | `TS-HLP-018` |
 | `FR-HLP-039` | AI recommendations shall remain strictly **advisory** (human-in-the-loop review by `RL-H02`/`RL-H03`) unless an explicitly approved, non-sensitive service policy permits auto-triage above a configurable confidence threshold (proposed default: `>= 0.92`). | `RL-H02`, `RL-H04` | Must | `TS-HLP-011` |
 | `FR-HLP-040` | The system shall strictly prohibit automated AI decision-making or auto-closure for welfare, scholarship, disciplinary, financial-dispute, examination-challenge, or cybersecurity-tagged tickets regardless of confidence score. | System | Must | `TS-HLP-014` |
@@ -376,7 +376,7 @@ Every ticket is classified across 8 explicit attributes before departmental disp
 7. **Student-Facing Visibility:** `STANDARD` (normal tracking) or `SENSITIVE_MINIMIZED` (handoff-only summary).
 8. **Escalation Eligibility:** Boolean + bound `escalation_policy_id`.
 
-### 11.2 Human-in-the-Loop AI Assistance Governance (`MOD-20`)
+### 11.2 Human-in-the-Loop AI Assistance Governance (`SUB-AI-01`)
 
 | AI Capability | Multilingual Scope | Operating Mode | Confidence Threshold *(Proposed)* | Mandatory Safeguard |
 | :--- | :--- | :--- | :--- | :--- |
@@ -443,7 +443,7 @@ The Knowledge Base (`KB`) reduces repetitive support volume by delivering verifi
 
 1. **Article Lifecycle:** `DRAFT` → `IN_REVIEW` → `APPROVED` → `PUBLISHED` → `EXPIRED` / `ARCHIVED` (with `REJECTED` returning to `DRAFT` with reviewer notes).
 2. **Governance & SoD:** `RL-H07` authors and revises drafts; `RL-H08` reviews and approves. The system enforces `approved_by != created_by` (`SoD-HLP-02`).
-3. **Visibility Scoping:** `PUBLIC_STUDENT` (searchable by students and `MOD-20` RAG) vs. `INTERNAL_AGENT` (agent troubleshooting SOPs strictly isolated from student endpoints).
+3. **Visibility Scoping:** `PUBLIC_STUDENT` (searchable by students and `SUB-AI-01` RAG) vs. `INTERNAL_AGENT` (agent troubleshooting SOPs strictly isolated from student endpoints).
 4. **Versioning & Expiry:** Updating a published article creates `version_number + 1` in `DRAFT` while keeping the current `PUBLISHED` version live until the new version is approved. Articles past `expires_at` auto-transition to `EXPIRED` to prevent stale fee/exam instructions.
 5. **Effectiveness Analytics:** Tracks views, helpfulness ratio (`helpful_count / total_feedback`), deflection indicator (student viewed article and aborted draft ticket), and agent-linked resolution citations.
 
@@ -484,7 +484,7 @@ The Knowledge Base (`KB`) reduces repetitive support volume by delivering verifi
 | **`MOD-17`** | Central Administrative Management | Administrative governance & fallback staff IT adapter | Consumes institutional holiday policies and escalation authority governance. |
 | **`MOD-18`** | University Analytics | Approved aggregate analytics export | Publishes anonymized `service_metric_snapshots` (`k >= 10`) to `MOD-18`. |
 | **`MOD-19`** | Cybersecurity & Digital Trust | Malware scanning, rate limiting & security incident handoff | Scans uploaded attachments before activation; receives `SecureHandoffReference` for suspected security incidents. |
-| **`MOD-20`** | AI University Assistant | Advisory classification, FAQ search & summarization | Optional read-only advisory calls; zero autonomous state mutations or high-impact decisions. |
+| **`SUB-AI-01`** | AI University Assistant | Advisory classification, FAQ search & summarization | Optional read-only advisory calls; zero autonomous state mutations or high-impact decisions. |
 
 ### 17.2 Sensitive Request Handling & Zero-Copy Handoff Rules
 
@@ -655,14 +655,14 @@ MOD-12 defines **`42` conceptual REST endpoints** adhering to MSU DI API standar
 
 | # | Method | Endpoint | Purpose | Authorized Roles | Request / Response Summary | Validation, Errors & Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 29 | `GET` | `/api/v1/service-catalogue/items` | List active service catalogue items eligible for caller. | All authenticated roles | **Query:** `category_id`, `lang`. **Res:** `200 OK` localized items. | Filters inactive/ineligible items for `RL-H01`. |
-| 30 | `POST` | `/api/v1/service-catalogue/items` | Create a new versioned `ServiceCatalogueItem`. | `RL-H04` | **Req:** Full service schema, `sla_policy_id`, `escalation_policy_id`. **Res:** `201 Created`. | Validates owning queue & SLA policy exist (`422`). Audit: `CATALOGUE_ITEM_CREATED`. |
-| 31 | `PUT` | `/api/v1/service-catalogue/items/{service_code}` | Publish a new immutable version of an existing service item. | `RL-H04` | **Req:** Updated fields, `change_reason`. **Res:** `200 OK` (`version_number`). | Preserves older version rows; `403` non-admin. Audit: `CATALOGUE_ITEM_UPDATED`. |
-| 32 | `POST` | `/api/v1/service-catalogue/sla-policies` | Create or update SLA policy templates & holiday calendars. | `RL-H04` | **Req:** Priority targets, `calendar_id`, `warning_pct`. **Res:** `201 Created`. | Positive integer target validation. Audit: `SLA_POLICY_UPDATED`. |
-| 33 | `GET` | `/api/v1/knowledge-base/articles` | Search and browse published KB articles & FAQs. | `RL-H01` (`PUBLIC_STUDENT`), Staff (`ALL`) | **Query:** `q`, `category_id`, `lang`, `service_item_id`, `cursor`. **Res:** `200 OK`. | Hard-filters `visibility == 'PUBLIC_STUDENT'` & `lifecycle_status == 'PUBLISHED'` for `RL-H01`. |
-| 34 | `POST` | `/api/v1/knowledge-base/articles` | Create a new KB article and initial `DRAFT` version. | `RL-H07` | **Req:** `kb_category_id`, `visibility`, multilingual titles/bodies. **Res:** `201 Created`. | Sanitizes Markdown/HTML; `403` non-editor. Audit: `KB_DRAFT_CREATED`. |
-| 35 | `POST` | `/api/v1/knowledge-base/versions/{version_id}/review-decision` | Approve/publish or reject a KB version in `IN_REVIEW`. | `RL-H08` | **Req:** `decision` (`APPROVE_PUBLISH` / `REJECT`), `review_notes`, `expires_at?`. **Res:** `200 OK`. | Enforces `SoD-HLP-02` (`403` if `approved_by == created_by`). Audit: `KB_VERSION_REVIEWED`. |
-| 36 | `POST` | `/api/v1/knowledge-base/articles/{article_id}/feedback` | Submit helpfulness feedback on a published KB article. | `RL-H01`, `RL-H02`, `RL-H06` | **Req:** `version_id`, `is_helpful`, `reason_tag?`. **Res:** `201 Created`. | Salted `voter_hash` dedup; `409` duplicate vote. |
+| 29 | `GET` | `/api/v1/helpdesk/service-catalogue/items` | List active service catalogue items eligible for caller. | All authenticated roles | **Query:** `category_id`, `lang`. **Res:** `200 OK` localized items. | Filters inactive/ineligible items for `RL-H01`. |
+| 30 | `POST` | `/api/v1/helpdesk/service-catalogue/items` | Create a new versioned `ServiceCatalogueItem`. | `RL-H04` | **Req:** Full service schema, `sla_policy_id`, `escalation_policy_id`. **Res:** `201 Created`. | Validates owning queue & SLA policy exist (`422`). Audit: `CATALOGUE_ITEM_CREATED`. |
+| 31 | `PUT` | `/api/v1/helpdesk/service-catalogue/items/{service_code}` | Publish a new immutable version of an existing service item. | `RL-H04` | **Req:** Updated fields, `change_reason`. **Res:** `200 OK` (`version_number`). | Preserves older version rows; `403` non-admin. Audit: `CATALOGUE_ITEM_UPDATED`. |
+| 32 | `POST` | `/api/v1/helpdesk/service-catalogue/sla-policies` | Create or update SLA policy templates & holiday calendars. | `RL-H04` | **Req:** Priority targets, `calendar_id`, `warning_pct`. **Res:** `201 Created`. | Positive integer target validation. Audit: `SLA_POLICY_UPDATED`. |
+| 33 | `GET` | `/api/v1/helpdesk/knowledge-base/articles` | Search and browse published KB articles & FAQs. | `RL-H01` (`PUBLIC_STUDENT`), Staff (`ALL`) | **Query:** `q`, `category_id`, `lang`, `service_item_id`, `cursor`. **Res:** `200 OK`. | Hard-filters `visibility == 'PUBLIC_STUDENT'` & `lifecycle_status == 'PUBLISHED'` for `RL-H01`. |
+| 34 | `POST` | `/api/v1/helpdesk/knowledge-base/articles` | Create a new KB article and initial `DRAFT` version. | `RL-H07` | **Req:** `kb_category_id`, `visibility`, multilingual titles/bodies. **Res:** `201 Created`. | Sanitizes Markdown/HTML; `403` non-editor. Audit: `KB_DRAFT_CREATED`. |
+| 35 | `POST` | `/api/v1/helpdesk/knowledge-base/versions/{version_id}/review-decision` | Approve/publish or reject a KB version in `IN_REVIEW`. | `RL-H08` | **Req:** `decision` (`APPROVE_PUBLISH` / `REJECT`), `review_notes`, `expires_at?`. **Res:** `200 OK`. | Enforces `SoD-HLP-02` (`403` if `approved_by == created_by`). Audit: `KB_VERSION_REVIEWED`. |
+| 36 | `POST` | `/api/v1/helpdesk/knowledge-base/articles/{article_id}/feedback` | Submit helpfulness feedback on a published KB article. | `RL-H01`, `RL-H02`, `RL-H06` | **Req:** `version_id`, `is_helpful`, `reason_tag?`. **Res:** `201 Created`. | Salted `voter_hash` dedup; `409` duplicate vote. |
 
 ### 20.5 Feedback, Handoff, Reporting & Audit Endpoints (`37`–`42`)
 
@@ -670,8 +670,8 @@ MOD-12 defines **`42` conceptual REST endpoints** adhering to MSU DI API standar
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 37 | `POST` | `/api/v1/helpdesk/tickets/{ticket_id}/feedback` | Submit post-resolution satisfaction feedback. | `RL-H01` (Own) | **Req:** `overall_rating`, `quality_rating`, `timeliness_rating`, `comment_text?`. **Res:** `201 Created`. | Only `RESOLVED`/`CLOSED` within `14d`; `409` duplicate. Audit: `FEEDBACK_SUBMITTED`. |
 | 38 | `POST` | `/api/v1/helpdesk/service-feedback` | Submit general service-catalogue usability feedback. | `RL-H01` | **Req:** `service_item_id`, `clarity_rating`, `ease_rating`, `comment_text?`. **Res:** `201 Created`. | Rate-limited; stores hashed rater ID only. |
-| 39 | `POST` | `/api/v1/helpdesk-handoffs/tickets/{ticket_id}/initiate` | Initiate a zero-copy secure handoff to `MOD-09`, `MOD-05`, or `MOD-19`. | `RL-H02`, `RL-H03`, `RL-H05`, System | **Req:** `target_module_code`, `handoff_category`, `purge_local_body`. **Res:** `201 Created` (`handoff_id`, `handoff_status`). | Validates target module allowlist; purges transient sensitive text on ack. Audit: `SECURE_HANDOFF_INITIATED`. |
-| 40 | `GET` | `/api/v1/helpdesk-handoffs/{handoff_id}` | Check opaque status of a secure module handoff. | `RL-H01` (Own status only), `RL-H03`, `RL-H05`, `RL-H09`, `RL-H11` | **Res:** `200 OK` (`handoff_status`, `target_module_code`, `updated_at`). | Returns status only — never sensitive payload. |
+| 39 | `POST` | `/api/v1/helpdesk/handoffs/tickets/{ticket_id}/initiate` | Initiate a zero-copy secure handoff to `MOD-09`, `MOD-05`, or `MOD-19`. | `RL-H02`, `RL-H03`, `RL-H05`, System | **Req:** `target_module_code`, `handoff_category`, `purge_local_body`. **Res:** `201 Created` (`handoff_id`, `handoff_status`). | Validates target module allowlist; purges transient sensitive text on ack. Audit: `SECURE_HANDOFF_INITIATED`. |
+| 40 | `GET` | `/api/v1/helpdesk/handoffs/{handoff_id}` | Check opaque status of a secure module handoff. | `RL-H01` (Own status only), `RL-H03`, `RL-H05`, `RL-H09`, `RL-H11` | **Res:** `200 OK` (`handoff_status`, `target_module_code`, `updated_at`). | Returns status only — never sensitive payload. |
 | 41 | `GET` | `/api/v1/helpdesk/reports/metrics` | Retrieve anonymized service performance snapshots (`MOD-18` compatible). | `RL-H03` (Scope), `RL-H05` (Dept), `RL-H09`, `RL-H12` | **Query:** `period_type`, `from`, `to`, `department_id?`, `category_id?`. **Res:** `200 OK` metrics. | Enforces `k >= 10` suppression; zero student PII. |
 | 42 | `GET` | `/api/v1/helpdesk/audit-events` | Query immutable hash-chained audit logs & verify chain integrity. | `RL-H11`, `RL-H09` (Esc), `RL-H03` (Queue) | **Query:** `entity_type`, `entity_id`, `event_type`, `from`, `to`, `verify_chain`. **Res:** `200 OK` events + `chain_valid`. | Read-only; `403` unauthorized roles. Audit: `AUDIT_LOG_QUERIED`. |
 
@@ -706,7 +706,7 @@ sequenceDiagram
 | **`WF-HLP-01`** | **Student Submits a New Ticket** | Student submits service form (`Idempotency-Key`). Pre: Active `MOD-01` session, active service item. | `RL-H01`, System, `MOD-13` | 1. Validate JWT, eligibility, schema & secret-pattern guard. 2. Check `sensitive_handoff_required` (branch to `WF-HLP-21` if true). 3. Generate `HLP-YYYY-NNNNNN`, persist `helpdesk_tickets`, `sla_instances`, `ticket_status_history`. 4. Emit `MOD-13` ack event. | Inserts ticket (`SUBMITTED`), SLA clock, outbox event. Auth: `RL-H01`. | Fail: `400` validation, `409` idempotency clash, `429` rate limit. Audit: `TICKET_SUBMITTED`. Outcome: Ticket live & tracked. |
 | **`WF-HLP-02`** | **Student Tracks a Ticket** | Student opens ticket list or detail view. Pre: Authenticated `RL-H01`. | `RL-H01` | 1. Query `helpdesk_tickets` with `student_subject_id == caller`. 2. Join `ticket_comments` & student-filtered timeline only. 3. Exclude `internal_staff_notes` & internal SLA breach flags. | Read-only. Auth: `RL-H01` (`Own`). | Fail: `403`/`404` on peer `ticket_id`. Audit: `ACCESS_DENIED` on tamper attempt. Outcome: Transparent safe status view. |
 | **`WF-HLP-03`** | **Help Desk Acknowledges a Request** | New `SUBMITTED` ticket enters intake queue. Pre: Ticket in `SUBMITTED`. | System, `RL-H02`, `MOD-13` | 1. Verify ticket payload completeness. 2. Transition `SUBMITTED` → `ACKNOWLEDGED`. 3. Mark `first_response_met_at` per policy. 4. Notify student via `MOD-13`. | Updates ticket status & `sla_instances`. Auth: System / `RL-H02`. | Fail: `409` already acknowledged. Audit: `TICKET_ACKNOWLEDGED`. Outcome: First-response SLA recorded. |
-| **`WF-HLP-04`** | **Automatic Category Recommendation** | Ticket submitted & `MOD-20` enabled. Pre: Non-sensitive text payload. | System, `MOD-20` | 1. Post-commit worker sends sanitized subject/description (`en`/`gu`/`hi`) to `MOD-20`. 2. Receive suggested category, dept, priority, confidence, and top-3 KB articles. 3. Persist in `ticket_classification_proposals` (`PENDING`). | Inserts `ticket_classification_proposals`. Auth: Scoped service token. | Fail: `MOD-20` timeout → graceful fallback to deterministic rule classifier. Audit: `AI_PROPOSAL_RECORDED`. Outcome: Advisory suggestion ready. |
+| **`WF-HLP-04`** | **Automatic Category Recommendation** | Ticket submitted & `SUB-AI-01` enabled. Pre: Non-sensitive text payload. | System, `SUB-AI-01` | 1. Post-commit worker sends sanitized subject/description (`en`/`gu`/`hi`) to `SUB-AI-01`. 2. Receive suggested category, dept, priority, confidence, and top-3 KB articles. 3. Persist in `ticket_classification_proposals` (`PENDING`). | Inserts `ticket_classification_proposals`. Auth: Scoped service token. | Fail: `SUB-AI-01` timeout → graceful fallback to deterministic rule classifier. Audit: `AI_PROPOSAL_RECORDED`. Outcome: Advisory suggestion ready. |
 | **`WF-HLP-05`** | **Manual Ticket Classification** | Agent reviews ticket in `UNDER_TRIAGE`. Pre: Agent has queue access. | `RL-H02`, `RL-H03` | 1. Review student payload & any `PENDING` AI proposal. 2. Confirm or override category, dept, request type, complexity, priority. 3. Mark proposal `ACCEPTED`/`OVERRIDDEN` with reason. | Updates ticket classification & proposal record. Auth: `RL-H02`/`RL-H03`. | Fail: `400` invalid `MOD-08` dept. Audit: `TICKET_CLASSIFIED`. Outcome: Verified classification ready for routing. |
 | **`WF-HLP-06`** | **Departmental Routing** | Classification finalized. Pre: Active `ServiceOwnership` exists. | System, `RL-H02` | 1. Lookup `ServiceOwnership` by `service_item_id` + faculty/dept. 2. Resolve target `DepartmentServiceQueue`. 3. Route ticket into queue & notify `RL-H05` if `P1`/`P2`. | Updates `current_queue_id`, inserts `ticket_assignments` (queue-level). Auth: System/`RL-H02`. | Fail: Missing ownership → route to Central Supervisor (`RL-H03`) fallback queue. Audit: `TICKET_ROUTED`. Outcome: Ticket placed in owning dept queue. |
 | **`WF-HLP-07`** | **Agent Assignment** | Ticket queued in `DepartmentServiceQueue`. Pre: Active `SupportAgent` in queue. | `RL-H03`, `RL-H05`, `RL-H06` | 1. Supervisor/Dept Owner selects agent using workload view. 2. Atomic ETag check updates `current_assignee_id` & transitions to `ASSIGNED`. 3. Agent accepts assignment (`IN_PROGRESS`). | Inserts `ticket_assignments`, updates ticket version & status. Auth: `RL-H03`/`RL-H05`. | Fail: `409` concurrent assignment or agent inactive. Audit: `TICKET_ASSIGNED`. Outcome: Accountable officer owns ticket. |
@@ -789,7 +789,7 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
 | :--- | :--- | :--- | :--- |
 | `NFR-HLP-001` | **Performance (API Latency)** | Ticket retrieval, listing, and KB search endpoints shall respond rapidly under peak academic-cycle traffic. | `P95 <= 300 ms` (reads), `P95 <= 500 ms` (writes) |
 | `NFR-HLP-002` | **Scalability** | Architecture shall support peak admission and examination surges across a multi-faculty university population. | `>= 50,000` active students, `>= 5,000` concurrent users, `>= 10,000` tickets/day |
-| `NFR-HLP-003` | **Availability** | Core ticket intake, tracking, and KB search shall maintain high availability with graceful degradation when optional AI (`MOD-20`) is offline. | `99.5%` target uptime (`24x7` intake) |
+| `NFR-HLP-003` | **Availability** | Core ticket intake, tracking, and KB search shall maintain high availability with graceful degradation when optional AI (`SUB-AI-01`) is offline. | `99.5%` target uptime (`24x7` intake) |
 | `NFR-HLP-004` | **Reliability & Idempotency** | All ticket submissions, SLA evaluations, and outbox dispatches shall be idempotent with zero duplicate ticket creation on network retries. | `100%` idempotency via `Idempotency-Key` |
 | `NFR-HLP-005` | **Data Integrity & Concurrency** | Optimistic locking (`version` / ETag) and ACID transactions shall prevent lost updates and double-assignment races. | `0` lost updates under concurrent load |
 | `NFR-HLP-006` | **Security & Isolation** | Internal staff notes and cross-department tickets shall be strictly isolated at both API and database query layers. | `0` cross-role or cross-department leaks |
@@ -828,7 +828,7 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
 | `TS-HLP-017` | API schema & catalogue validation | `RL-H04` attempts activating service without `sla_policy_id`. | Rejected (`422`); catalogue remains consistent. | `Planned` |
 | `TS-HLP-018` | Audit completeness & hash chain | Execute submit → assign → escalate → resolve; `RL-H11` runs `verify_chain=true`. | All 4 events present in `helpdesk_audit_events`; `chain_valid: true`; simulated row tamper breaks verification. | `Planned` |
 | `TS-HLP-019` | Rate limiting & abuse prevention | Synthetic client sends `15` ticket POSTs within `1` minute. | Requests `1`–`10` accepted; `11`–`15` return `429 Too Many Requests` with `Retry-After`. | `Planned` |
-| `TS-HLP-020` | Graceful AI degradation (`MOD-20` down) | Simulate `MOD-20` timeout during ticket submission. | Ticket submission succeeds (`201`) via deterministic rule classifier with zero student-facing failure. | `Planned` |
+| `TS-HLP-020` | Graceful AI degradation (`SUB-AI-01` down) | Simulate `SUB-AI-01` timeout during ticket submission. | Ticket submission succeeds (`201`) via deterministic rule classifier with zero student-facing failure. | `Planned` |
 
 ### 26.2 Measurable Acceptance Criteria (`AC-HLP-001`–`AC-HLP-012`)
 
@@ -840,7 +840,7 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
 6. **`AC-HLP-006` (SoD Enforcement):** `SoD-HLP-01`–`SoD-HLP-04` verified by negative RBAC tests (`403` on self-approval, auditor mutation, or routine SysAdmin ticket body reads).
 7. **`AC-HLP-007` (Multilingual Integrity):** English, Gujarati, and Hindi ticket submissions and KB searches round-trip with 100% UTF-8 fidelity.
 8. **`AC-HLP-008` (Attachment Security):** Disallowed MIME types, spoofed extensions, oversized files, and `INFECTED` scans are 100% blocked from storage/download.
-9. **`AC-HLP-009` (Explainable Human-in-the-Loop AI):** `MOD-20` outages do not impair core ticket intake; zero high-impact autonomous AI actions occur.
+9. **`AC-HLP-009` (Explainable Human-in-the-Loop AI):** `SUB-AI-01` outages do not impair core ticket intake; zero high-impact autonomous AI actions occur.
 10. **`AC-HLP-010` (Privacy-Safe Analytics):** All `RL-H12`/`MOD-18` exports strip `student_id` and suppress `n < 10` cohorts.
 11. **`AC-HLP-011` (Traceability & Validation):** All `100` FRs map to entities, APIs, workflows, and test scenarios; repository validator passes with `0` errors and `0` warnings.
 12. **`AC-HLP-012` (Zero Unapproved UI/Policy Invention):** Specification contains zero frontend code/mockups and clearly distinguishes `E1` verified facts from `E4` proposed defaults.
@@ -853,7 +853,7 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
    - **Phase 1 (Core Intake & Catalogue):** Schema migrations, `ServiceCatalogueItem`, ticket intake, 13-state lifecycle, `MOD-01` auth.
    - **Phase 2 (Queues, Routing & Communication):** `MOD-08` department queues, assignments, transfers, separated `internal_staff_notes`, `MOD-13` outbox, secure attachments (`MOD-19` scan).
    - **Phase 3 (SLA, Escalation & Knowledge Base):** Business calendars, holiday tables, pause/resume SLA engine, `L0`–`L3` escalation, multilingual KB with `SoD-HLP-02`.
-   - **Phase 4 (Secure Handoffs, Feedback, Analytics & AI Assist):** `MOD-09`/`MOD-05`/`MOD-19` handoffs, CSAT feedback, `k`-anonymized `MOD-18` snapshots, optional `MOD-20` advisory classification.
+   - **Phase 4 (Secure Handoffs, Feedback, Analytics & AI Assist):** `MOD-09`/`MOD-05`/`MOD-19` handoffs, CSAT feedback, `k`-anonymized `MOD-18` snapshots, optional `SUB-AI-01` advisory classification.
 4. **Operational Runbooks:** Dead-letter queue replay for failed `MOD-13` dispatches, malware-quarantine review SOP, and annual holiday calendar upload checklist prior to each academic year.
 
 ## 28. Risks and Mitigations
@@ -881,7 +881,7 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
 | `ORQ-HLP-008` | What retention period (e.g., `3`, `5`, or `7` years) does university records governance mandate for closed student tickets and attachments? | `FR-HLP-099` | Configurable retention jobs (`5` yrs tickets, `7` yrs audit, `3` yrs attachments). |
 | `ORQ-HLP-009` | Will alumni and pre-admission applicants authenticate via temporary `MOD-01` guest/applicant identities to access `CAT-HLP-01` and `CAT-HLP-13`? | `FR-HLP-003`, `MOD-01` | Eligibility rules support `APPLICANT`, `ENROLLED`, and `ALUMNI` claims from `MOD-01`. |
 | `ORQ-HLP-010` | Which institutional authority approves Gujarati and Hindi Knowledge Base translations before publication? | `FR-HLP-072`, `FR-HLP-074` | `RL-H08` (Knowledge Base Approver) with `SoD-HLP-02`. |
-| `ORQ-HLP-011` | Should `MOD-20` AI auto-triage be enabled for low-risk FAQ/general enquiries (`>= 0.92` confidence) or remain 100% advisory in Phase 1? | `FR-HLP-039` | Strictly 100% advisory by default until accuracy benchmarked on university data. |
+| `ORQ-HLP-011` | Should `SUB-AI-01` AI auto-triage be enabled for low-risk FAQ/general enquiries (`>= 0.92` confidence) or remain 100% advisory in Phase 1? | `FR-HLP-039` | Strictly 100% advisory by default until accuracy benchmarked on university data. |
 | `ORQ-HLP-012` | When will `docs/09_RESEARCH/UNIVERSITY_ECOSYSTEM_RESEARCH_REGISTER.md` be harmonized to reflect final `MOD-11` (Library) and `MOD-12` (Student Help Desk) numbering? | `ASM-HLP-05` | Deferred to dedicated documentation maintenance pass; no existing files altered in `MSU-DI-DEV-012`. |
 
 ## 30. Research Evidence Register
@@ -913,7 +913,7 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
 
 ## 32. Future Enhancements
 
-1. **Conversational Self-Service Intake (`MOD-20`):** Guided multilingual (`EN`/`GU`/`HI`) conversational intake assistant that resolves routine FAQs from published KB articles and pre-populates structured ticket drafts for student confirmation.
+1. **Conversational Self-Service Intake (`SUB-AI-01`):** Guided multilingual (`EN`/`GU`/`HI`) conversational intake assistant that resolves routine FAQs from published KB articles and pre-populates structured ticket drafts for student confirmation.
 2. **Proactive Outage & Deadline Broadcast Banners (`MOD-13`):** Automatic intake-time notices linked to parent incident tickets during exam form or fee-gateway maintenance windows to deflect duplicate tickets.
 3. **Omnichannel Ticket Ingestion Adapters:** Optional verified email-to-ticket and campus kiosk intake adapters feeding the exact same `/api/v1/helpdesk/tickets` validation and RBAC pipeline.
 4. **Expanded Staff IT Service Desk (`ORQ-FAC-007`):** Controlled activation of `mod12_staff_enabled` with isolated staff service catalogue items and separate `MOD-07`/`MOD-17` queues if formally approved.
@@ -935,3 +935,5 @@ All MOD-12 APIs return standardized **RFC 7807 Problem Details** JSON payloads (
 | **SLA (Service Level Agreement)** | Configurable response and resolution time targets monitored per ticket via `SLAInstance`. |
 | **SoD (Segregation of Duties)** | Governance control preventing a single individual from holding conflicting operational/approval privileges (e.g., authoring and approving the same KB version). |
 | **Transactional Outbox** | Database-backed event table written inside the same ACID transaction as domain state changes to guarantee reliable asynchronous delivery to `MOD-13`/`MOD-19`/`MOD-20`. |
+
+> **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-03: `/api/v1/helpdesk/knowledge-base` -> `/api/v1/helpdesk/knowledge-base` (5 occurrences); COR-03: `/api/v1/helpdesk/service-catalogue` -> `/api/v1/helpdesk/service-catalogue` (5 occurrences); COR-03: `/api/v1/helpdesk/handoffs` -> `/api/v1/helpdesk/handoffs` (3 occurrences); COR-04: Realigned `15` AI Assistant references from `SUB-AI-01` -> `SUB-AI-01`) without altering unrelated functional requirements.

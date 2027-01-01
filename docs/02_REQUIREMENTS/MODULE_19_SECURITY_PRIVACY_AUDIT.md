@@ -17,7 +17,7 @@
 | **Developer / Project Owner** | Divyesh Bambhaniya |
 | **Repository** | `https://github.com/dhundhwana-arch/MSUDI` (branch `main`) |
 | **Target Schema** | `security` and `audit` logical schemas (PostgreSQL primary; SQLite local Termux parity) |
-| **Primary Dependencies** | `MOD-01` (Foundation IAM), `MOD-02`–`MOD-18`, `MOD-20` (AI Services) |
+| **Primary Dependencies** | `MOD-01` (Foundation IAM), `MOD-02`–`MOD-18`, `SUB-AI-01` (AI/RAG Subsystem) |
 | **UI/UX Status** | Strictly deferred — zero UI mockups, color palettes, typography, or frontend code specified |
 
 ### Revision History
@@ -967,7 +967,7 @@ Every security error returns a sanitized RFC 9457 payload with **zero** internal
 | `ORQ-SEC-007` | Should `AuditEvent` cold WORM retention be standardized at `7` years across all categories or extended to `10+` years for examination (`MOD-04`) and financial (`MOD-05`) events? |
 | `ORQ-SEC-008` | What automated malware-scanning engine (e.g., ClamAV sidecar vs. managed cloud scanner) will back the `FR-SEC-024` file-upload hook? |
 | `ORQ-SEC-009` | How will campus shared-NAT IP pools be whitelisted or differentiated in `MON-SEC-01` to avoid false-positive IP lockouts during exam/admission peaks? |
-| `ORQ-SEC-010` | Should `MOD-20` (AI Services) require dedicated prompt-injection & output-DLP security event categories inside `MOD-19`? |
+| `ORQ-SEC-010` | Should `SUB-AI-01` (AI/RAG Subsystem) require dedicated prompt-injection & output-DLP security event categories inside `MOD-19`? |
 | `ORQ-SEC-011` | What independent third-party penetration-testing cadence (annual vs. pre-major-release) will university governance mandate prior to production launch? |
 | `ORQ-SEC-012` | Should `IncidentEvidenceReference` support external cryptographic timestamping (RFC 3161 TSA) for forensic admissibility? |
 
@@ -976,7 +976,7 @@ Every security error returns a sanitized RFC 9457 payload with **zero** internal
 1. **External SIEM & SOAR Connectors (Phase 3):** Optional OCSF/OpenTelemetry export from `SecurityEvent` and `AuditEvent` to institutional SOC platforms.
 2. **RFC 3161 Trusted Timestamping:** External cryptographic anchoring of `AuditIntegrityRecord` roots for third-party non-repudiation.
 3. **Continuous Zero-Trust Device Posture (`NIST SP 800-207`):** Managed-device attestation for privileged administrative consoles.
-4. **Automated AI/RAG Security Telemetry (`MOD-20`):** Dedicated prompt-injection, jailbreak, and PII-leakage detection rules integrated into `MON-SEC-*`.
+4. **Automated AI/RAG Security Telemetry (`SUB-AI-01`):** Dedicated prompt-injection, jailbreak, and PII-leakage detection rules integrated into `MON-SEC-*`.
 5. **Automated Compliance Evidence Dashboards:** Continuous control-health mapping against ISO/IEC 27001:2022 Annex A and OWASP ASVS 5.0 verification levels.
 
 ## 38. Requirements Traceability Matrix
@@ -1068,3 +1068,5 @@ The `30` measurable controls below (`CTL-SEC-001`–`CTL-SEC-030`) anchor `MOD-1
 | `SRC-SEC-012` | CERT-In Cyber Security Directions (No. 20(3)/2022-CERT-In, MeitY) | Issued `28 April 2022` | Informs 6-hour incident reporting awareness, `>= 180`-day ICT log retention in India, and NIC/STQC NTP sync (legal scope requires counsel). | Indian Regulatory Direction (counsel required) | Official CERT-In Direction (28 April 2022, MeitY, Government of India) |
 | `SRC-SEC-013` | IETF RFC 9457 — Problem Details for HTTP APIs | Published `July 2023` | Safe, structured, non-leaky API error responses (`Section 13`, `Section 32`). | Technical Interoperability Standard | `https://datatracker.ietf.org/doc/rfc9457/` |
 | `SRC-SEC-014` | MSU DI Project Repository (`docs/05_SECURITY/*`, `docs/04_DATABASE/*`, `MOD-02`–`MOD-18`) | `v1.0.0` (`2027-01-01`) | Internal project architectural baseline and cross-module security contracts. | Internal Project Baseline (`E4`) | `https://github.com/dhundhwana-arch/MSUDI` |
+
+> **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-04: Realigned `3` AI Assistant references from `MOD-20` -> `SUB-AI-01`) without altering unrelated functional requirements.

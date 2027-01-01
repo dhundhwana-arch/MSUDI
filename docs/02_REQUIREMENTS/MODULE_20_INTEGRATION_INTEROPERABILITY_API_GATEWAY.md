@@ -12,13 +12,13 @@
 | **Development ID** | `MSU-DI-DEV-020` |
 | **Series Position** | Final Module (`20 of 20`) in the MSU DI Functional Requirements Specification Series |
 | **Target File** | `docs/02_REQUIREMENTS/MODULE_20_INTEGRATION_INTEROPERABILITY_API_GATEWAY.md` |
-| **Document Version** | `1.0.0` |
+| **Document Version** | `1.1.0` (Phase 02 Harmonized — `COR-01`/`COR-03`/`COR-04`) |
 | **Document Status** | Baseline Requirements Specification (`Planned` — Design Phase) |
 | **Effective Date** | `01 January 2027` |
 | **Developer / Project Owner** | Divyesh Bambhaniya |
 | **Repository** | `https://github.com/dhundhwana-arch/MSUDI` (branch `main`) |
 | **Target Schema** | `integration` logical schema (PostgreSQL `15+` primary; SQLite `3.35+` local Termux parity) |
-| **Primary Dependencies** | `MOD-01` (IAM), `MOD-13` (Notifications), `MOD-17` (Governance), `MOD-18` (Analytics), `MOD-19` (Security, Privacy & Audit), plus all domain modules `MOD-02`–`MOD-16` and isolated `ai_rag_service` |
+| **Primary Dependencies** | `MOD-01` (IAM), `MOD-13` (Notifications), `MOD-17` (Governance), `MOD-18` (Analytics), `MOD-19` (Security, Privacy & Audit), plus all domain modules `MOD-02`–`MOD-16` and isolated `SUB-AI-01` (`ai_rag_service`) |
 | **UI/UX Status** | Strictly deferred — zero UI mockups, visual designs, color palettes, wireframes, or frontend code specified |
 
 ## 2. Executive Summary
@@ -160,8 +160,8 @@ sequenceDiagram
 ### Diagram 11.3 — Internal Module-to-Module Integration Boundary
 ```mermaid
 flowchart LR
-    MODA["Consumer Module (e.g., MOD-08 Exam)"] -->|"Typed Protocol / HTTP_INTERNAL"| CONTRACT["MOD-20 InternalServiceContract"]
-    CONTRACT -->|"Schema + Context Check"| MODB["Provider Module (e.g., MOD-04 Academic)"]
+    MODA["Consumer Module (e.g., MOD-04 Exam)"] -->|"Typed Protocol / HTTP_INTERNAL"| CONTRACT["MOD-20 InternalServiceContract"]
+    CONTRACT -->|"Schema + Context Check"| MODB["Provider Module (e.g., MOD-03 Academic)"]
     MODB -->|"Owns Schema Exclusively"| DBB["PostgreSQL Schema: academic"]
     MODA -.->|"STRICTLY FORBIDDEN: Direct Cross-Schema SQL"| DBB
 ```
@@ -182,7 +182,7 @@ flowchart LR
 ### Diagram 11.5 — External Provider Integration & Anti-Corruption Layer (ACL)
 ```mermaid
 flowchart LR
-    DOM["Core Domain Module (e.g., MOD-09 Finance)"] --> PORT["Canonical Python Protocol Interface"]
+    DOM["Core Domain Module (e.g., MOD-05 Finance)"] --> PORT["Canonical Python Protocol Interface"]
     PORT --> GATE{"Connector Status Check"}
     GATE -->|"SYNTHETIC_ONLY (Default)"| MOCK["SyntheticMockAdapter (Deterministic Offline)"]
     GATE -->|"AUTHORIZED (Dual-Control + Written Auth)"| LIVE["Live Provider Adapter (Egress Allowlist + Vault Secret)"]
@@ -346,7 +346,7 @@ To preserve `ADR-001` (Modular Monolith First) without devolving into a tightly 
 - **Zero Cross-Schema Database Reads/Writes:** Each module (`MOD-01`–`MOD-20`) exclusively owns its logical PostgreSQL schema. Cross-module data access is permitted only through registered `InternalServiceContract` interfaces or subscribed domain events (`FR-INT-024`).
 - **Transport-Agnostic Typed Interfaces:** Internal synchronous contracts use typed Python `Protocol` interfaces with Pydantic/JSON-Schema DTOs (`IN_PROCESS`) that can flip seamlessly to `HTTP_INTERNAL` if a module is extracted later (`FR-INT-025`, `FR-INT-028`).
 - **Canonical Opaque Identifiers:** Modules exchange immutable UUID/URN references (`student_id`, `employee_id`, `course_id`, `receipt_id`) rather than mutable natural keys (`FR-INT-026`).
-- **Isolated `ai_rag_service` Governance:** The AI/RAG assistant connects exclusively via `MOD-20` read-only scoped routes with PII stripping and rate limits, never holding direct database write access (`FR-INT-027`).
+- **Isolated `SUB-AI-01` (`ai_rag_service`) Governance:** The AI/RAG assistant connects exclusively via `MOD-20` read-only scoped routes with PII stripping and rate limits, never holding direct database write access (`FR-INT-027`).
 
 ## 16. Event-Driven Architecture & Asynchronous Messaging
 
@@ -364,11 +364,11 @@ Every external integration category is encapsulated behind a typed ACL connector
 | Connector Category | Connected MSU DI Modules | Prototype / Current State | Future Live Prerequisites |
 | :--- | :--- | :--- | :--- |
 | **Institutional SSO (OIDC / SAML 2.0)** | `MOD-01` (IAM) | `SYNTHETIC_ONLY` mock IdP | Written institutional authorization, verified IdP metadata/JWKS, `MOD-19` security sign-off. |
-| **Payment Gateway** | `MOD-09` (Finance) | `SYNTHETIC_ONLY` mock checkout & webhook | Written institutional authorization, bank/aggregator agreement, PCI-scoped hosted flow, HMAC verification. |
+| **Payment Gateway** | `MOD-05` (Fee & Financial Management) | `SYNTHETIC_ONLY` mock checkout & webhook | Written institutional authorization, bank/aggregator agreement, PCI-scoped hosted flow, HMAC verification. |
 | **Email / SMS / Push Providers** | `MOD-13` (Notifications) | `SYNTHETIC_ONLY` mock dispatchers | Written institutional authorization, DLT/sender registration (India SMS), outbound call budget cap. |
-| **National Academic & Govt Portals (NAD / ABC / DigiLocker / AISHE)** | `MOD-02`, `MOD-08`, `MOD-17`, `MOD-18` | `SYNTHETIC_ONLY` schema-validated mock | Written institutional authorization, official API onboarding, student consent verification (`MOD-19`), mTLS/signing. |
+| **National Academic & Govt Portals (NAD / ABC / DigiLocker / AISHE)** | `MOD-02`, `MOD-04`, `MOD-17`, `MOD-18` | `SYNTHETIC_ONLY` schema-validated mock | Written institutional authorization, official API onboarding, student consent verification (`MOD-19`), mTLS/signing. |
 | **Legacy Campus Systems & File Bridges** | `MOD-02`–`MOD-16` | `SYNTHETIC_ONLY` CSV/JSON staging mock | Approved `DataMappingSpec`, checksum validation, reconciliation sign-off. |
-| **AI / LLM & Embedding Providers** | Isolated `ai_rag_service` | `SYNTHETIC_ONLY` mock provider | Written institutional authorization, strict PII scrubbing (`MOD-19`), outbound token/cost budget cap. |
+| **AI / LLM & Embedding Providers** | Isolated `SUB-AI-01` (`ai_rag_service`) | `SYNTHETIC_ONLY` mock provider | Written institutional authorization, strict PII scrubbing (`MOD-19`), outbound token/cost budget cap. |
 
 ## 18. Outbound Webhooks & Inbound Callback Management
 
@@ -426,7 +426,7 @@ Declarative `DataMappingSpec` artifacts and `ReferenceCodeMapping` cross-walk ta
 | `BR-INT-017` | Every batch transformation job must satisfy exact record accounting (`total == processed + quarantined + skipped`). | Transformation Pipeline |
 | `BR-INT-018` | Cross-system reconciliation drift on financial or academic records must trigger human review and never auto-mutate master records. | Reconciliation Engine |
 | `BR-INT-019` | Every control-plane mutation and security denial must emit a tamper-evident audit event to `MOD-19`. | Audit Outbox |
-| `BR-INT-020` | The isolated `ai_rag_service` may only invoke explicitly whitelisted, read-only, PII-scrubbed contracts through `MOD-20`. | AI Gateway Policy |
+| `BR-INT-020` | The isolated `SUB-AI-01` (`ai_rag_service`) may only invoke explicitly whitelisted, read-only, PII-scrubbed contracts through `MOD-20`. | AI Gateway Policy |
 
 ## 24. Functional Requirements (`FR-INT-001` to `FR-INT-100`)
 
@@ -547,7 +547,7 @@ All **100** functional requirements below are uniquely numbered, implementation-
 #### `FR-INT-013` — Exam-Peak & Admission-Peak Priority Traffic Shaping (`Should Have`)
 - **Description:** Support configurable priority classes (`CRITICAL_ACADEMIC`, `STANDARD`, `BULK_ANALYTICS`) so non-critical bulk syncs shed load before student/exam/admission APIs degrade.
 - **Actor / Component:** Platform SRE / Integration Admin
-- **Preconditions:** Traffic shaping policy is defined for peak university windows (`MOD-02`, `MOD-08`).
+- **Preconditions:** Traffic shaping policy is defined for peak university windows (`MOD-02`, `MOD-04`).
 - **Expected Behaviour:** During saturation, sheds `BULK_ANALYTICS` and low-priority batch traffic first while preserving reserved capacity for `CRITICAL_ACADEMIC` routes.
 - **Validation Rules:** Priority class must be one of approved enum values; reserved capacity percentage must sum to `<= 100%`.
 - **Exception Handling:** Returns `503 Service Unavailable` with `Retry-After` for shed low-priority calls.
@@ -675,13 +675,13 @@ All **100** functional requirements below are uniquely numbered, implementation-
 - **Testable Acceptance Criteria:** All cross-module event and API payloads reference verified canonical UUID/URN identifiers.
 
 #### `FR-INT-027` — Isolated AI/RAG Service (`ai_rag_service`) Gateway Mediation (`Must Have`)
-- **Description:** Mediate all interactions between core MSU DI modules and the isolated `ai_rag_service` (per `SYSTEM_ARCHITECTURE.md`) through `MOD-20` contracts, rate limits, PII scrubbing checks, and audit trails.
+- **Description:** Mediate all interactions between core MSU DI modules and the isolated `SUB-AI-01` (`ai_rag_service`) (per `SYSTEM_ARCHITECTURE.md`) through `MOD-20` contracts, rate limits, PII scrubbing checks, and audit trails.
 - **Actor / Component:** API Gateway & `ai_rag_service`
 - **Preconditions:** `ai_rag_service` is registered as an isolated internal consumer/provider with strict scope boundaries.
 - **Expected Behaviour:** Routes authorized RAG queries, enforces read-only scoped retrieval permissions, strips prohibited PII fields, and logs model/latency metadata.
 - **Validation Rules:** `ai_rag_service` cannot hold direct write privileges to core academic, exam, or financial tables.
 - **Exception Handling:** Returns `403 Forbidden` if AI service attempts write-scoped or unauthorized PII endpoints.
-- **Testable Acceptance Criteria:** Simulated AI query against restricted `MOD-08` raw exam-paper endpoint is blocked at gateway.
+- **Testable Acceptance Criteria:** Simulated AI query against restricted `MOD-04` raw exam-paper endpoint is blocked at gateway.
 
 #### `FR-INT-028` — Modular Monolith to Service Extraction Readiness (`Should Have`)
 - **Description:** Ensure every internal contract is transport-agnostic so a module extracted from the Modular Monolith into a standalone service requires configuration updates in `MOD-20` rather than caller rewrites.
@@ -784,7 +784,7 @@ All **100** functional requirements below are uniquely numbered, implementation-
 - **Expected Behaviour:** Ensures domain modules (`MOD-01`–`MOD-19`) depend only on internal interfaces and never import vendor-specific SDKs or external payloads directly.
 - **Validation Rules:** Every external connector must provide both a `SyntheticMockAdapter` and a contract test suite.
 - **Exception Handling:** Maps vendor-specific HTTP/SOAP/XML errors into standardized MSU DI `ConnectorError` categories.
-- **Testable Acceptance Criteria:** Swapping payment or SMS provider mock adapters requires zero changes to `MOD-09` or `MOD-13`.
+- **Testable Acceptance Criteria:** Swapping payment or SMS provider mock adapters requires zero changes to `MOD-05` or `MOD-13`.
 
 #### `FR-INT-039` — Synthetic Sandbox & Mock Adapter Enforcement Mode (`Must Have`)
 - **Description:** Provide deterministic synthetic mock adapters for all external categories (SSO, Payment, Email/SMS, DigiLocker/NAD/ABC, Legacy ERP, AI/LLM) for development, testing, and Termux validation.
@@ -804,14 +804,14 @@ All **100** functional requirements below are uniquely numbered, implementation-
 - **Exception Handling:** Falls back to safe error response and logs IdP outage without locking out emergency local break-glass accounts (`MOD-19`).
 - **Testable Acceptance Criteria:** Synthetic OIDC mock IdP login completes claim mapping and fails closed on altered signature.
 
-#### `FR-INT-041` — Payment Gateway Connector Contract (MOD-09 Mediation) (`Must Have`)
-- **Description:** Provide a PCI-conscious connector boundary for `MOD-09` (Finance) supporting hosted checkout initiation, signed webhook reconciliation, refund status sync, and settlement polling—never storing raw card/PAN/CVV data.
-- **Actor / Component:** `MOD-09` & Payment Connector
+#### `FR-INT-041` — Payment Gateway Connector Contract (MOD-05 Mediation) (`Must Have`)
+- **Description:** Provide a PCI-conscious connector boundary for `MOD-05` (Fee & Financial Management) supporting hosted checkout initiation, signed webhook reconciliation, refund status sync, and settlement polling—never storing raw card/PAN/CVV data.
+- **Actor / Component:** `MOD-05` & Payment Connector
 - **Preconditions:** Authorized payment provider configuration exists (or synthetic mock).
-- **Expected Behaviour:** Signs outbound initiation requests, enforces idempotency keys, verifies inbound webhook HMAC signatures, and forwards canonical settlement events to `MOD-09`.
+- **Expected Behaviour:** Signs outbound initiation requests, enforces idempotency keys, verifies inbound webhook HMAC signatures, and forwards canonical settlement events to `MOD-05`.
 - **Validation Rules:** Raw PAN, CVV, or banking PINs must never enter `MOD-20` logs, queues, or storage.
 - **Exception Handling:** Routes mismatched webhook signatures to security alert queue (`MOD-19`) and rejects with `401`.
-- **Testable Acceptance Criteria:** Duplicate payment webhook updates `MOD-09` exactly once; tampered signature is rejected and audited.
+- **Testable Acceptance Criteria:** Duplicate payment webhook updates `MOD-05` exactly once; tampered signature is rejected and audited.
 
 #### `FR-INT-042` — Communication Channel Connector Contract (Email, SMS, Push) (`Must Have`)
 - **Description:** Mediate outbound Email (SMTP/API), SMS gateway, and Push notification delivery for `MOD-13` with provider failover, bounce/delivery receipt ingestion, and per-provider rate caps.
@@ -824,7 +824,7 @@ All **100** functional requirements below are uniquely numbered, implementation-
 
 #### `FR-INT-043` — National Academic & Government Interoperability Connector (NAD / ABC / DigiLocker / AISHE) (`Should Have`)
 - **Description:** Define governed, consent-aware connector contracts for future authorized integration with Indian higher-education registries (Academic Bank of Credits, National Academic Depository, DigiLocker, AISHE, Scholarship Portals).
-- **Actor / Component:** `MOD-02`, `MOD-08`, `MOD-17`, `MOD-18`
+- **Actor / Component:** `MOD-02`, `MOD-04`, `MOD-17`, `MOD-18`
 - **Preconditions:** Explicit written institutional authorization, student consent record (`MOD-19`), and regulatory API credentials exist.
 - **Expected Behaviour:** Transforms verified MSU DI academic records into standard XML/JSON exchange formats, validates schema compliance, and logs every data-transfer receipt.
 - **Validation Rules:** Consent verification token from `MOD-19` is mandatory for student-level personal academic transfers.
@@ -945,7 +945,7 @@ All **100** functional requirements below are uniquely numbered, implementation-
 
 #### `FR-INT-056` — Cross-System Reconciliation & Drift Detection (`Must Have`)
 - **Description:** Compare record counts, totals, and checksums between MSU DI owning modules and external systems (e.g., payment settlements, NAD uploads, legacy syncs) to detect synchronization drift.
-- **Actor / Component:** Integration Operator / `MOD-09` / `MOD-17`
+- **Actor / Component:** Integration Operator / `MOD-05` / `MOD-17`
 - **Preconditions:** Completed batch or daily sync window exists.
 - **Expected Behaviour:** Produces `ReconciliationReport` highlighting missing, extra, or mismatched records without auto-mutating authoritative state.
 - **Validation Rules:** Financial/exam discrepancies above zero trigger mandatory human review workflow.
@@ -988,7 +988,7 @@ All **100** functional requirements below are uniquely numbered, implementation-
 - **Expected Behaviour:** Rejects excess concurrent calls immediately with `503` once bulkhead capacity is full.
 - **Validation Rules:** Bulkhead limits must be tuned below total worker pool capacity.
 - **Exception Handling:** Logs bulkhead saturation events for capacity planning.
-- **Testable Acceptance Criteria:** Saturating slow external SMS mock does not increase latency on unrelated `MOD-04` academic routes.
+- **Testable Acceptance Criteria:** Saturating slow external SMS mock does not increase latency on unrelated `MOD-03` academic routes.
 
 #### `FR-INT-061` — Graceful Degradation & Fallback Response Policies (`Should Have`)
 - **Description:** Allow non-critical read integrations to serve bounded stale cache or structured degraded responses when an external dependency is unavailable.
@@ -1272,7 +1272,7 @@ All **100** functional requirements below are uniquely numbered, implementation-
 
 #### `FR-INT-091` — File Attachment & Signed Object-Storage Exchange Pattern (`Must Have`)
 - **Description:** Enforce claim-check / pre-signed URL patterns for binary document exchanges (e.g., admission certificates, transcripts, research PDFs) so large binary files never transit through JSON APIs or event queues.
-- **Actor / Component:** `MOD-02`, `MOD-08`, `MOD-15`, `MOD-20`
+- **Actor / Component:** `MOD-02`, `MOD-04`, `MOD-15`, `MOD-20`
 - **Preconditions:** Binary object is stored in authorized object store with checksum and malware scan status.
 - **Expected Behaviour:** Exchanges only opaque `document_ref_id`, SHA-256 checksum, MIME type, size, and short-lived signed URLs (`<= 15 minutes` TTL) in integration payloads.
 - **Validation Rules:** Rejects base64-encoded binary blobs exceeding `256 KB` inside event envelopes.
@@ -2002,11 +2002,11 @@ The **28** operational and governance workflows below cover inbound gateway rout
 - **Audit Requirements:** Log idempotency cache hit/mismatch telemetry with `correlation_id`.
 
 ### `WF-INT-08` — Internal Module-to-Module Synchronous Contract Call
-- **Trigger:** One MSU DI module (e.g., `MOD-08` Exam) queries another owning module (e.g., `MOD-04` Student/Academic) via internal contract.
+- **Trigger:** One MSU DI module (e.g., `MOD-04` Examination) queries another owning module (e.g., `MOD-03` Academic) via internal contract.
 - **Actor / Component:** Consumer Module & Provider Module
 - **Preconditions:** `InternalServiceContract` is active.
 - **Main Steps:** 1. Validate request DTO against registered JSON Schema. 2. Propagate `correlation_id` and verified principal context. 3. Execute in-process typed `Protocol` call (or `HTTP_INTERNAL` if extracted). 4. Validate response DTO and return to caller.
-- **Alternative Paths:** Isolated `ai_rag_service` traverses authenticated `HTTP_INTERNAL` gateway route with read-only scope.
+- **Alternative Paths:** Isolated `SUB-AI-01` (`ai_rag_service`) traverses authenticated `HTTP_INTERNAL` gateway route with read-only scope.
 - **Failure Paths:** Timeout or validation failure returns standardized typed `InternalContractError`.
 - **Result:** Zero direct cross-schema SQL access; clean decoupling across all 20 modules.
 - **Audit Requirements:** Emit internal span latency and error metrics; audit cross-module privileged reads.
@@ -2071,19 +2071,19 @@ The **28** operational and governance workflows below cover inbound gateway rout
 - **Result:** Live connector operates under strict egress, quota, and audit governance.
 - **Audit Requirements:** Immutable `ConnectorApprovalRecord` and `MOD-19` high-priority audit event.
 
-### `WF-INT-15` — Payment Gateway Checkout & Signed Webhook Reconciliation (MOD-09)
-- **Trigger:** Student initiates fee payment in `MOD-09` or payment provider posts settlement webhook.
-- **Actor / Component:** `MOD-09` (Finance), Payment Connector & External Provider
+### `WF-INT-15` — Payment Gateway Checkout & Signed Webhook Reconciliation (MOD-05)
+- **Trigger:** Student initiates fee payment in `MOD-05` or payment provider posts settlement webhook.
+- **Actor / Component:** `MOD-05` (Finance), Payment Connector & External Provider
 - **Preconditions:** Payment connector is active (synthetic mock in prototype).
-- **Main Steps:** 1. `MOD-09` invokes ACL interface with `Idempotency-Key` (zero raw card data). 2. Connector signs outbound request and returns hosted checkout reference. 3. On callback, `/inbound/{connector_code}` verifies HMAC signature, timestamp `<= 300s`, and `provider_event_id`. 4. Publishes canonical `finance.payment.settled` event to `MOD-09`.
+- **Main Steps:** 1. `MOD-05` invokes ACL interface with `Idempotency-Key` (zero raw card data). 2. Connector signs outbound request and returns hosted checkout reference. 3. On callback, `/inbound/{connector_code}` verifies HMAC signature, timestamp `<= 300s`, and `provider_event_id`. 4. Publishes canonical `finance.payment.settled` event to `MOD-05`.
 - **Alternative Paths:** Periodic reconciliation job (`WF-INT-22`) catches any missed provider webhooks.
 - **Failure Paths:** Invalid HMAC returns `401` and fires `MOD-19` security alert; duplicate callback returns `200` idempotently.
-- **Result:** Authoritative financial ledger in `MOD-09` updates accurately with zero PCI scope creep.
+- **Result:** Authoritative financial ledger in `MOD-05` updates accurately with zero PCI scope creep.
 - **Audit Requirements:** Record `InboundCallbackReceipt`, `ConnectorCallLog`, and `MOD-19` financial audit correlation.
 
 ### `WF-INT-16` — Consent-Gated National Academic Data Exchange (NAD / ABC / DigiLocker)
 - **Trigger:** Authorized export of verified student academic credentials or ABC credits is triggered.
-- **Actor / Component:** `MOD-08` (Exams), `MOD-19` (Privacy) & Academic Registry Connector
+- **Actor / Component:** `MOD-04` (Exams), `MOD-19` (Privacy) & Academic Registry Connector
 - **Preconditions:** Connector is `AUTHORIZED` (or synthetic mock in dev) and student consent exists.
 - **Main Steps:** 1. Verify active student consent token and purpose code via `MOD-19`. 2. Transform canonical transcript data using `DataMappingSpec` and `ReferenceCodeMapping`. 3. Validate output against national XML/JSON schema. 4. Transmit via signed/mTLS channel and store receipt checksum.
 - **Alternative Paths:** Records lacking valid student consent are skipped and logged as `CONSENT_MISSING` without failing consented batch rows.
@@ -2143,7 +2143,7 @@ The **28** operational and governance workflows below cover inbound gateway rout
 
 ### `WF-INT-22` — Scheduled Cross-System Reconciliation & Drift Handling
 - **Trigger:** Daily reconciliation schedule or operator triggers comparison between MSU DI and external system.
-- **Actor / Component:** Reconciliation Engine, `MOD-09`/`MOD-08` & Operator
+- **Actor / Component:** Reconciliation Engine, `MOD-05`/`MOD-04` & Operator
 - **Preconditions:** External settlement or sync summary is available.
 - **Main Steps:** 1. Fetch authoritative count/checksum summary from owning module and external connector. 2. Compare totals and individual reference IDs. 3. Generate `ReconciliationReport` (`MATCHED` or `DRIFT_DETECTED`). 4. If drift is detected, emit alert and route to owning module operator for manual resolution.
 - **Alternative Paths:** Never auto-mutates financial or academic records without owning-module approval.
@@ -2227,97 +2227,99 @@ The **28** operational and governance workflows below cover inbound gateway rout
 | **Outbound Webhook SSRF Target** | `422` / `SSRF_BLOCKED` | Block socket connect; log `MOD-19` security alert. | Reject hostile URL; audit partner account. |
 | **Reconciliation Drift Detected** | `DRIFT_DETECTED` | Persist `ReconciliationReport`; notify owning module; freeze auto-mutation. | Owning module operator reconciles discrepancies manually. |
 
-## 30. Cross-Module Dependency Matrix (`MOD-01` to `MOD-20`)
+## 30. Cross-Module Dependency Matrix (`MOD-01` to `MOD-20` + `SUB-AI-01`)
 
 | Module | Module Name | Relationship to `MOD-20` | Primary Integration Pattern |
 | :--- | :--- | :--- | :--- |
-| `MOD-01` | Core Identity, Auth & RBAC | **Upstream Trust Provider** | JWT/JWKS validation, OIDC/SAML SSO connector, client principal scopes. |
-| `MOD-02` | Admission Management | **Gateway & External Consumer** | Public admission APIs, peak traffic shaping, document claim-check, payment & notification events. |
-| `MOD-03` | Academic Structure & Curriculum | **Reference Domain Provider** | Canonical course/faculty/program APIs and `academic.curriculum.*` events. |
-| `MOD-04` | Student Information System | **Core Canonical Provider** | Authoritative `student_id` contracts, enrollment events, read-only feeds to downstream modules. |
-| `MOD-05` | Faculty & Staff Management | **Core Canonical Provider** | Authoritative `employee_id` contracts and faculty-scope propagation. |
-| `MOD-06` | Attendance & Timetable | **Event Producer/Consumer** | High-frequency classroom APIs, attendance events feeding `MOD-08`/`MOD-13`/`MOD-18`. |
-| `MOD-07` | Learning Management (LMS) | **Gateway & File Consumer** | Scoped course-material APIs, claim-check media exchange, SSE assignment status streams. |
-| `MOD-08` | Examination & Assessment | **High-Criticality Consumer** | `CRITICAL_ACADEMIC` peak shaping, strict fail-closed auth, NAD/ABC academic export connector. |
-| `MOD-09` | Finance, Fees & Scholarships | **High-Criticality Connector User** | Payment gateway ACL, idempotent checkout, signed settlement webhooks, daily reconciliation. |
-| `MOD-10` | Hostel & Campus Accommodation | **Standard Domain Consumer** | Fee-payment event subscription, room-allocation APIs, notification triggers. |
-| `MOD-11` | Library & Knowledge Resources | **Standard Domain Consumer** | Catalog APIs, overdue notification events, read-only RAG indexing feed. |
-| `MOD-12` | Campus Operations & Facilities | **Standard Domain Consumer** | Maintenance ticket APIs, IoT/facility webhook ingestion (future authorized). |
+| `MOD-01` | Foundation Identity, Auth & Access Control | **Upstream Trust Provider** | JWT/JWKS validation, OIDC/SAML SSO connector, client principal scopes & `<= 5s` revocations. |
+| `MOD-02` | Admission Management | **Gateway & External Consumer** | Public admission APIs, peak traffic shaping, document claim-check, fee & notification events. |
+| `MOD-03` | Academic Management | **Core Canonical Provider** | Authoritative `student_id`/programme/course contracts and `academic.*` events. |
+| `MOD-04` | Examination Management | **High-Criticality Consumer** | `CRITICAL_ACADEMIC` peak shaping, strict fail-closed auth, NAD/ABC academic export connector. |
+| `MOD-05` | Fee & Financial Management | **High-Criticality Connector User** | Payment gateway ACL, idempotent checkout, signed settlement webhooks, daily reconciliation. |
+| `MOD-06` | Attendance Management | **Event Producer/Consumer** | High-frequency classroom APIs, attendance eligibility events feeding `MOD-04`/`MOD-13`/`MOD-18`. |
+| `MOD-07` | Faculty & Professor Portal | **Gateway & Orchestration Consumer** | Scoped faculty workspace APIs consuming `MOD-03`/`MOD-04`/`MOD-06`/`MOD-08`. |
+| `MOD-08` | Department Management | **Core Org Provider** | Authoritative `academic_faculty_id` & `department_id` org contracts and workload allocation. |
+| `MOD-09` | Scholarship & Student Welfare | **Domain Producer/Consumer** | Scholarship eligibility APIs, award approval events triggering `MOD-05` ledger disbursements. |
+| `MOD-10` | Hostel & Campus Management | **Standard Domain Consumer** | Fee-payment event subscription (`MOD-05`), hostel/campus operations APIs, notification triggers. |
+| `MOD-11` | Library Management | **Standard Domain Consumer** | Scoped `/api/v1/library/*` APIs, overdue fine events (`MOD-05`), read-only discovery feed. |
+| `MOD-12` | Student Help Desk | **Horizontal Support Consumer** | Scoped `/api/v1/helpdesk/*` ticket/KB APIs, notification events (`MOD-13`), optional `SUB-AI-01` assist. |
 | `MOD-13` | Notifications & Communication | **Async Channel Consumer** | Consumes `MOD-20` domain/alert events; uses Email/SMS/Push ACL connectors with failover. |
-| `MOD-14` | Events & Opportunities | **Standard Domain Consumer** | Event registration APIs, partner webhook notifications, calendar/reminder feeds. |
-| `MOD-15` | Research & Innovation | **Standard Domain Consumer** | Grant/publication APIs, external ORCID/DOI synthetic connector contract, claim-check PDFs. |
-| `MOD-16` | Alumni & Placement | **Partner Gateway Consumer** | External employer partner APIs, consent-gated placement feeds, outbound partner webhooks. |
-| `MOD-17` | Governance & Administration | **Governance Approver** | Dual-control approval for live external connectors, offboarding sign-off, audit inventory consumer. |
-| `MOD-18` | Analytics & Intelligence | **Read-Only Telemetry Consumer** | Consumes anonymized `MOD-20` golden-signal rollups and cross-module domain events. |
-| `MOD-19` | Security, Privacy & Audit | **Security & Audit Authority** | Receives all `MOD-20` immutable audit events; pushes IP/token blocklists, kill switches, and consent verifications. |
-| `MOD-20` | Integration & API Gateway | **Platform Interoperability Plane** | Owns gateway routing, contracts, schemas, event bus/DLQ, external ACL connectors, webhooks, and telemetry. |
+| `MOD-14` | Events & Opportunities | **Domain & Discovery Provider** | Scoped `/api/v1/events/*` & `/api/v1/events/opportunities/*` APIs, partner webhooks, `SUB-AI-01` feed. |
+| `MOD-15` | Research & Innovation | **Domain & Discovery Provider** | Scoped `/api/v1/research/*` APIs, external scholarly connector contract, claim-check PDFs. |
+| `MOD-16` | Alumni & Placement | **Partner Gateway Consumer** | Scoped `/api/v1/alumni/*` & `/api/v1/placements/*` APIs, partner quotas, consent-gated webhooks. |
+| `MOD-17` | Governance & Institutional Administration | **Governance Approver** | Dual-control approval for live external connectors, offboarding sign-off, audit inventory consumer. |
+| `MOD-18` | Analytics & Institutional Intelligence | **Read-Only Telemetry Consumer** | Consumes anonymized `MOD-20` golden-signal rollups and cross-module domain events. |
+| `MOD-19` | Security, Privacy & Audit Management | **Security & Audit Authority** | Receives all `MOD-20` immutable audit events; pushes IP/token blocklists, kill switches, and consent checks. |
+| `MOD-20` | Integration, Interoperability & API Gateway | **Platform Interoperability Plane** | Owns gateway routing, contracts, schemas, event bus/DLQ, external ACL connectors, webhooks, and telemetry. |
+| `SUB-AI-01` | Supporting AI/RAG University Assistant (`ai_rag_service`) | **Isolated Read-Only Consumer** | Mediated strictly via `/api/v1/ai/*` with read-only scopes, `MOD-19` PII scrubbing, and outbound token caps. |
 
-## 31. Authoritative Data Ownership Matrix (`MOD-01` to `MOD-20`)
+## 31. Authoritative Data Ownership Matrix (`MOD-01` to `MOD-20` + `SUB-AI-01`)
 
 | Module | Logical DB Schema | Authoritative Entities Owned | Strict Non-Duplication Rule for `MOD-20` |
 | :--- | :--- | :--- | :--- |
-| `MOD-01` | `iam` | Users, Roles, Permissions, Sessions, MFA, IdP Links | `MOD-20` stores only client registrations and cached public keys—never user passwords or sessions. |
-| `MOD-02` | `admissions` | Applications, Merit Lists, Seat Allotments | `MOD-20` relays events/files only; never stores applicant master records. |
-| `MOD-03` | `academic` | Faculties, Departments, Programs, Courses, Syllabi | `MOD-20` references canonical IDs and cross-walks only. |
-| `MOD-04` | `students` | Student Profiles, Enrollments, Academic Standing | `MOD-20` never persists copies of student PII tables. |
-| `MOD-05` | `hr` | Faculty/Staff Profiles, Appointments, Leave | `MOD-20` propagates `employee_id` claims only. |
-| `MOD-06` | `attendance` | Timetables, Class Sessions, Attendance Logs | `MOD-20` routes APIs and relays events only. |
-| `MOD-07` | `lms` | Course Modules, Assignments, Submissions | `MOD-20` mediates claim-check file references only. |
-| `MOD-08` | `examinations` | Exam Schedules, Marks, Grades, Transcripts | `MOD-20` enforces fail-closed security and consent-gated NAD/ABC transformation only. |
-| `MOD-09` | `finance` | Fee Structures, Invoices, Receipts, Scholarships | `MOD-20` never stores financial ledgers or raw card data; reconciles checksums only. |
-| `MOD-10` | `hostel` | Hostels, Rooms, Allotments, Mess Records | `MOD-20` routes APIs and events only. |
-| `MOD-11` | `library` | Catalog Items, Loans, Digital Subscriptions | `MOD-20` routes APIs and events only. |
-| `MOD-12` | `operations` | Assets, Maintenance Tickets, Campus Spaces | `MOD-20` routes APIs and events only. |
-| `MOD-13` | `notifications` | Templates, Preferences, Delivery Campaigns | `MOD-20` provides underlying Email/SMS/Push ACL connectors and event transport. |
-| `MOD-14` | `events` | Campus Events, Registrations, Opportunities | `MOD-20` routes APIs and partner webhooks only. |
-| `MOD-15` | `research` | Grants, Projects, Publications, Patents | `MOD-20` routes APIs and external scholarly connectors only. |
-| `MOD-16` | `alumni_placement` | Alumni Profiles, Mentorships, Placement Drives | `MOD-20` mediates partner credentials and consent-gated webhooks only. |
+| `MOD-01` | `iam` | `UserAccount`, `Role`, `Permission`, `RefreshTokenSession`, `MfaFactor`, `SigningKeyMetadata` | `MOD-20` stores only client registrations and cached JWKS public keys—never user passwords or sessions. |
+| `MOD-02` | `admissions` | Applicants, Applications, Merit Lists, Seat Allotments | `MOD-20` relays events/files only; never stores applicant master records. |
+| `MOD-03` | `academic` | Students, Enrollments, Programmes, Courses, Syllabi, Academic Terms | `MOD-20` never persists copies of student PII tables; references canonical `student_id` UUIDs only. |
+| `MOD-04` | `exam` | Examinations, Schedules, Marks, Grades, Results, Transcripts | `MOD-20` enforces fail-closed security and consent-gated NAD/ABC transformation only. |
+| `MOD-05` | `finance` | Fee Structures, Invoices, Receipts, `ledger_entries` (append-only) | `MOD-20` never stores financial ledgers or raw card data; reconciles checksums only. |
+| `MOD-06` | `attendance` | Class Sessions, Attendance Logs, Eligibility Thresholds | `MOD-20` routes APIs and relays events only. |
+| `MOD-07` | `faculty` | Faculty Member Profiles, Teaching Workspace, Academic Advisories | `MOD-20` propagates `employee_id` claims only. |
+| `MOD-08` | `org` | Academic Faculties, Departments, Teaching Workload Allocations | `MOD-20` propagates `academic_faculty_id`/`department_id` claims only. |
+| `MOD-09` | `welfare` | Scholarship Schemes, Applications, Welfare Grants, Awards | `MOD-20` relays award events to `MOD-05` for financial posting only. |
+| `MOD-10` | `campus` | Hostels, Rooms, Allocations, Mess & Campus Facility Operations | `MOD-20` routes APIs and events only. |
+| `MOD-11` | `library` | Catalog Items, Memberships, Circulation Loans, Fines | `MOD-20` routes APIs and events only. |
+| `MOD-12` | `helpdesk` | Support Tickets, SLAs, Knowledge Base, Service Catalogue | `MOD-20` routes APIs and events only. |
+| `MOD-13` | `notifications` | Templates, User Preferences, Delivery Campaigns, Announcements | `MOD-20` provides underlying Email/SMS/Push ACL connectors and event transport. |
+| `MOD-14` | `events` | Campus Events, Registrations, `CampusOpportunity` Listings | `MOD-20` routes APIs and partner webhooks only. |
+| `MOD-15` | `research` | Grants, Projects, Publications, Patents/IP, Datasets | `MOD-20` routes APIs and external scholarly connectors only. |
+| `MOD-16` | `alumni_placement` | Alumni Profiles, Mentorships, Employers, `PlacementOpportunity` Drives | `MOD-20` mediates partner credentials and consent-gated webhooks only. |
 | `MOD-17` | `governance` | Policies, Committees, Delegations, Resolutions | `MOD-20` consumes approval references only. |
-| `MOD-18` | `analytics` | KPI Definitions, Aggregated Marts, Reports | `MOD-20` exports anonymized health rollups; never runs BI queries on operational schemas. |
-| `MOD-19` | `security`, `audit` | Security Policies, Consent Records, Master Audit Log, Incidents | `MOD-20` emits audit events to `MOD-19` and consumes policy/consent checks; never replaces `MOD-19` audit store. |
+| `MOD-18` | `analytics` | KPI Definitions, Aggregated Marts, Institutional Reports | `MOD-20` exports anonymized health rollups; never runs BI queries on operational schemas. |
+| `MOD-19` | `security`, `audit` | Security Policies, Consent Records, Master Hash-Chained Audit Log, Incidents | `MOD-20` emits audit events to `MOD-19` and consumes policy/consent checks; never replaces `MOD-19` audit store. |
 | `MOD-20` | `integration` | Routes, Contracts, Schemas, Clients, Outbox/DLQ, Connectors, Webhooks, Mappings, Metrics | Exclusively owned by `MOD-20`; other modules interact via `/api/v1/integration/*` or internal SDK. |
+| `SUB-AI-01` | `ai_rag` | Index Metadata, Citation Logs, Guardrail Events (Zero Master PII) | Mediated strictly via `MOD-20` `/api/v1/ai/*` read-only contracts. |
 
-## 32. API Ownership Matrix (`/api/v1/*`)
+## 32. API Ownership Matrix (`/api/v1/*` — Harmonized Zero-Collision Registry)
 
 | URI Namespace Prefix | Authoritative Owning Module | Exposure Tier | Special Gateway Policy |
 | :--- | :--- | :--- | :--- |
-| `/api/v1/auth/*`, `/api/v1/iam/*` | `MOD-01` | External + Internal | Strict brute-force rate limit, fail-closed, zero response compression on token endpoints. |
+| `/api/v1/auth/*`, `/api/v1/iam/*` | `MOD-01` | External + Internal | Strict brute-force rate limit, fail-closed, zero compression on token endpoints. |
 | `/api/v1/admissions/*` | `MOD-02` | Public + Authenticated | Peak traffic shaping (`CRITICAL_ACADEMIC`), claim-check uploads. |
-| `/api/v1/academic/*` | `MOD-03` | Public Metadata + Internal | Cacheable read endpoints, UTF-8 multilingual support. |
-| `/api/v1/students/*` | `MOD-04` | Authenticated + Scoped | Faculty-scope propagation, strict PII redaction in logs. |
-| `/api/v1/hr/*` | `MOD-05` | Internal + Staff Scoped | Strict RBAC/ABAC, non-public. |
+| `/api/v1/academic/*` | `MOD-03` | Public Metadata + Authenticated | Cacheable catalog reads, faculty-scope propagation, UTF-8 multilingual support. |
+| `/api/v1/exam/*` | `MOD-04` | Authenticated + High Trust | `CRITICAL_ACADEMIC` priority, strict fail-closed, zero stale fallback. |
+| `/api/v1/finance/*` | `MOD-05` | Authenticated + High Trust | Mandatory `Idempotency-Key`, strict fail-closed, PCI-free boundaries. |
 | `/api/v1/attendance/*` | `MOD-06` | Authenticated | High-frequency burst allowance during class start windows. |
-| `/api/v1/lms/*` | `MOD-07` | Authenticated | Claim-check binary exchange, SSE status streams. |
-| `/api/v1/exams/*` | `MOD-08` | Authenticated + High Trust | `CRITICAL_ACADEMIC` priority, strict fail-closed, zero stale fallback. |
-| `/api/v1/finance/*` | `MOD-09` | Authenticated + High Trust | Mandatory `Idempotency-Key`, strict fail-closed, PCI-free boundaries. |
-| `/api/v1/hostels/*` | `MOD-10` | Authenticated | Standard tier. |
-| `/api/v1/library/*` | `MOD-11` | Authenticated | Cacheable catalog reads. |
-| `/api/v1/operations/*` | `MOD-12` | Internal + Staff | Standard tier. |
-| `/api/v1/notifications/*` | `MOD-13` | Authenticated + Internal | Async dispatch, SSE badge stream. |
-| `/api/v1/events/*` | `MOD-14` | Public + Authenticated | Standard tier + partner webhook events. |
-| `/api/v1/research/*` | `MOD-15` | Authenticated | Claim-check PDFs, external scholarly connector mediation. |
-| `/api/v1/alumni/*`, `/api/v1/placements/*` | `MOD-16` | Authenticated + Partner | Partner client quotas, consent-gated external feeds. |
+| `/api/v1/faculty/*` | `MOD-07` | Authenticated + Staff | Faculty-scoped RBAC/ABAC. |
+| `/api/v1/org/*`, `/api/v1/departments/*` | `MOD-08` | Internal + Staff | Organizational hierarchy & workload governance. |
+| `/api/v1/scholarships/*`, `/api/v1/welfare/*` | `MOD-09` | Authenticated | Eligibility checks & welfare workflows; disbursement delegates to `MOD-05`. |
+| `/api/v1/campus/*`, `/api/v1/campuses/*` | `MOD-10` | Authenticated | Standard tier. |
+| `/api/v1/library/*` (incl. `/library/catalogue/*`) | `MOD-11` | Authenticated | Cacheable catalog reads (`COR-03` scoped). |
+| `/api/v1/helpdesk/*` (incl. `/knowledge-base/*`, `/service-catalogue/*`, `/handoffs/*`) | `MOD-12` | Authenticated | Standard tier (`COR-03` scoped). |
+| `/api/v1/notifications/*` (incl. `/announcements/*`, `/channels/*`, `/events/*`, `/templates/*`) | `MOD-13` | Authenticated + Internal | Async dispatch, SSE badge stream (`COR-03` scoped). |
+| `/api/v1/events/*` (incl. `/events/opportunities/*`, `/events/organizers/*`) | `MOD-14` | Public + Authenticated | Standard tier + partner webhook events (`COR-03` collision resolved). |
+| `/api/v1/research/*` (incl. `/datasets/*`, `/ip/*`, `/innovation/*`, `/collaborations/*`) | `MOD-15` | Authenticated | Claim-check PDFs, external scholarly connector mediation (`COR-03` scoped). |
+| `/api/v1/alumni/*`, `/api/v1/placements/*` (incl. `/placements/opportunities/*`, `/applications/*`, `/eligibility/*`, `/employers/*`) | `MOD-16` | Authenticated + Partner | Partner client quotas, consent-gated external feeds (`COR-03` collision resolved). |
 | `/api/v1/governance/*` | `MOD-17` | Internal + Leadership | MFA-enforced approvals, immutable audit emission. |
 | `/api/v1/analytics/*` | `MOD-18` | Internal + Leadership | `BULK_ANALYTICS` sheddable priority during exam peaks. |
 | `/api/v1/security/*`, `/api/v1/audit/*` | `MOD-19` | Security / Privileged | Strict MFA, IP allowlist, fail-closed, zero public exposure. |
 | `/api/v1/integration/*` | `MOD-20` | Admin / Partner / Internal | SoD approval gates, SSRF protection, kill-switch enforcement. |
-| `/api/v1/ai/*` | Isolated `ai_rag_service` (mediated by `MOD-20`) | Authenticated | Strict rate limit, PII scrubbing, read-only downstream scopes, outbound token budget cap. |
+| `/api/v1/ai/*` | `SUB-AI-01` (mediated by `MOD-20`) | Authenticated | Strict rate limit, PII scrubbing, read-only downstream scopes, outbound token budget cap. |
 
 ## 33. Event Producer-Consumer Matrix
 
 | Event Namespace / Example Event | Authoritative Producer | Subscribed Consumers | Delivery & Privacy Rules |
 | :--- | :--- | :--- | :--- |
 | `iam.user.role_changed`, `iam.token.revoked` | `MOD-01` | `MOD-19`, `MOD-20` (Gateway cache) | High priority (`<= 5s`), zero credentials in payload. |
-| `admission.application.approved` | `MOD-02` | `MOD-04`, `MOD-09`, `MOD-13`, `MOD-18` | Transactional outbox, canonical `applicant_id`. |
-| `academic.course.published` | `MOD-03` | `MOD-06`, `MOD-07`, `MOD-08`, `ai_rag_service` | Public/internal metadata, cache invalidation trigger. |
-| `student.enrollment.confirmed` | `MOD-04` | `MOD-06`, `MOD-07`, `MOD-10`, `MOD-11`, `MOD-18` | Ordered per `student_id`, minimal PII. |
-| `student.graduated` | `MOD-04` / `MOD-08` | `MOD-16` (Alumni), `MOD-13`, `MOD-18` | Consent-checked before external/alumni activation. |
-| `exam.result.published` | `MOD-08` | `MOD-04`, `MOD-13`, `MOD-18`, `MOD-20` (NAD/ABC) | High integrity, consent-gated for external NAD/ABC. |
-| `finance.payment.settled` | `MOD-09` (via `MOD-20` ACL) | `MOD-02`, `MOD-10`, `MOD-13`, `MOD-18`, `MOD-19` | Strict idempotency, zero PAN/CVV fields. |
+| `admission.enrollment.approved` | `MOD-02` | `MOD-03`, `MOD-05`, `MOD-13`, `MOD-18` | Transactional outbox, canonical `applicant_id`. |
+| `academic.course.published`, `academic.student.enrolled` | `MOD-03` | `MOD-04`, `MOD-06`, `MOD-07`, `MOD-10`, `MOD-11`, `MOD-18`, `SUB-AI-01` | Ordered per `student_id`, minimal PII. |
+| `exam.result.published`, `exam.graduation.confirmed` | `MOD-04` | `MOD-01`, `MOD-03`, `MOD-13`, `MOD-16`, `MOD-18`, `MOD-20` (NAD/ABC) | High integrity, consent-gated for external NAD/ABC. |
+| `finance.payment.settled`, `finance.disbursement.settled` | `MOD-05` (via `MOD-20` ACL) | `MOD-02`, `MOD-09`, `MOD-10`, `MOD-11`, `MOD-13`, `MOD-18`, `MOD-19` | Strict idempotency, zero PAN/CVV fields. |
+| `attendance.eligibility.updated` | `MOD-06` | `MOD-04`, `MOD-07`, `MOD-13`, `MOD-18` | Threshold alert triggers; zero raw biometric payloads. |
+| `welfare.scholarship.approved` | `MOD-09` | `MOD-05` (Disbursement), `MOD-13`, `MOD-18` | Triggers `MOD-05` ledger posting; no duplicate accounting. |
 | `notification.delivery.failed` | `MOD-13` | `MOD-20` (Connector health), `MOD-18` | Sanitized bounce codes, zero message body PII. |
-| `research.grant.awarded` | `MOD-15` | `MOD-09`, `MOD-17`, `MOD-18` | Internal governance classification. |
+| `research.grant.awarded` | `MOD-15` | `MOD-05`, `MOD-17`, `MOD-18` | Internal governance classification. |
 | `placement.offer.verified` | `MOD-16` | `MOD-13`, `MOD-18`, Partner Webhooks | Privacy field projection applied for external webhooks. |
-| `governance.policy.enacted` | `MOD-17` | `MOD-13`, `MOD-19`, `MOD-20` (Connector approvals) | Immutable audit correlation required. |
+| `governance.policy.enacted` | `MOD-17` | `MOD-13`, `MOD-19`, `MOD-20`, `SUB-AI-01` (Published only) | Immutable audit correlation required. |
 | `security.killswitch.activated` | `MOD-19` | `MOD-20` (Gateway & Connectors), `MOD-13` | Highest priority (`<= 5s`), MFA-signed directive. |
 | `integration.circuit.opened`, `integration.dlq.alert` | `MOD-20` | `MOD-13` (SRE alerts), `MOD-18`, `MOD-19` | Operational telemetry, zero payload secrets. |
 
@@ -2390,7 +2392,7 @@ All external technical standards cited in this specification were verified again
 
 | Assumption ID | Statement | Impact if Changed |
 | :--- | :--- | :--- |
-| `ASM-INT-01` | `MOD-20` is definitively **Integration, Interoperability & API Gateway Management**, while the isolated `ai_rag_service` connects as a governed downstream consumer/service via `MOD-20` contracts (reconciling earlier references in `MOD-14`–`MOD-19` and `UNIVERSITY_ECOSYSTEM_RESEARCH_REGISTER.md`). | Requires updating cross-reference notes in future v1.1 maintenance pass of `MOD-14`–`MOD-19`. |
+| `ASM-INT-01` | `MOD-20` is definitively **Integration, Interoperability & API Gateway Management**, while the isolated `SUB-AI-01` (`ai_rag_service`) connects as a governed downstream consumer/service via `MOD-20` contracts (reconciling earlier references in `MOD-14`–`MOD-19` and `UNIVERSITY_ECOSYSTEM_RESEARCH_REGISTER.md`). | Requires updating cross-reference notes in future v1.1 maintenance pass of `MOD-14`–`MOD-19`. |
 | `ASM-INT-02` | All development and prototype validation runs exclusively against `SYNTHETIC_ONLY` mock adapters until formal written institutional authorization is obtained. | Live connector tests remain blocked until Phase 3 authorization. |
 | `ASM-INT-03` | `MOD-01` provides standards-compliant JWT/JWKS signing keys and revocation events for gateway token validation. | Gateway falls back to opaque token introspection if asymmetric JWTs are unavailable. |
 | `ASM-INT-04` | `MOD-19` provides the authoritative secret vault reference standard, consent verification API, and immutable master audit store. | `MOD-20` queues audit events in local outbox during transient `MOD-19` unavailability. |
@@ -2417,7 +2419,7 @@ All external technical standards cited in this specification were verified again
 | `ORQ-INT-001` | Should earlier cross-references to `MOD-20` (AI Services) in `MOD-14`–`MOD-19` and `UNIVERSITY_ECOSYSTEM_RESEARCH_REGISTER.md` be harmonized in a dedicated v1.1 cross-spec editorial pass? | Project Owner | Post-Series v1.1 Cleanup |
 | `ORQ-INT-002` | Which Phase 3 production API Gateway (NGINX + FastAPI, Traefik, or Apache APISIX) best fits institutional hosting infrastructure once deployment hardware is confirmed? | Platform Architect | Phase 2 -> Phase 3 Transition |
 | `ORQ-INT-003` | Which specific Indian payment aggregator and DLT-registered SMS provider will be authorized by the university for Phase 3 live pilots? | Institutional Authority (`MOD-17`) | Phase 3 Procurement |
-| `ORQ-INT-004` | What exact API version and onboarding timeline apply for live NAD / Academic Bank of Credits (ABC) / DigiLocker institutional credentials? | Institutional Authority & `MOD-08` | Phase 3 Regulatory Onboarding |
+| `ORQ-INT-004` | What exact API version and onboarding timeline apply for live NAD / Academic Bank of Credits (ABC) / DigiLocker institutional credentials? | Institutional Authority & `MOD-04` | Phase 3 Regulatory Onboarding |
 | `ORQ-INT-005` | Will MSU Baroda require mTLS client certificates for all external placement/alumni partner integrations or only for banking and government connectors? | Security Admin (`MOD-19`) | Phase 2 Security Review |
 | `ORQ-INT-006` | What maximum retention window (e.g., `90` vs. `180` days) should apply to hot operational `WebhookDeliveryAttempt` and `ConnectorCallLog` records? | Privacy & Audit Lead (`MOD-19`) | Phase 2 Governance Sign-Off |
 
@@ -2446,3 +2448,4 @@ With the completion of `MOD-20` (**Integration, Interoperability & API Gateway M
 | Version | Date | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
 | `1.0.0` | `2027-01-01` | Divyesh Bambhaniya | Initial complete, implementation-ready requirements specification for `MOD-20: Integration, Interoperability & API Gateway Management` (`MSU-DI-DEV-020`), completing the 20-module MSU DI requirements specification series. |
+| `1.1.0` | `2027-01-01` | Divyesh Bambhaniya | Phase 02 Harmonization (`COR-01`, `COR-03`, `COR-04`): realigned `MOD-04`–`MOD-12` module identities, schemas, and API ownership matrices to repository ground truth; updated isolated AI/RAG references to `SUB-AI-01`. |

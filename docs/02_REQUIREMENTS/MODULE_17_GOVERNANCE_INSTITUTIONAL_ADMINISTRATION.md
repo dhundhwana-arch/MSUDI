@@ -847,7 +847,7 @@ All API errors follow IETF RFC 9457 (`application/problem+json`, `SRC-GOV-007`).
 
 1. **PKI / Digital Signature Integration (Phase 2):** Optional cryptographic signing of approved minutes, resolutions, and circulars coordinated with `MOD-19` (`ORQ-GOV-009`).
 2. **Public Proactive Disclosure Portal Feed (Phase 2):** Automated export of strictly `PUBLIC` policies, circulars, and non-confidential resolutions to support statutory transparency/RTI portals (`ORQ-GOV-011`).
-3. **AI Policy & Resolution Assistant (`MOD-20` Phase 3):** Authorized RAG search strictly over `PUBLISHED` non-confidential policies and circulars to help staff/students locate active directives without ever indexing `DRAFT` or `CONFIDENTIAL_COMMITTEE` records.
+3. **AI Policy & Resolution Assistant (`SUB-AI-01` Phase 3):** Authorized RAG search strictly over `PUBLISHED` non-confidential policies and circulars to help staff/students locate active directives without ever indexing `DRAFT` or `CONFIDENTIAL_COMMITTEE` records.
 4. **Automated Regulatory Calendar Sync (Phase 3):** Configurable templates for annual higher-education quality assurance cycles (e.g., IQAC/AQAR/NIRF/AISHE) once ratified by institutional stakeholders.
 
 ## 34. Requirements Traceability Matrix
@@ -891,3 +891,5 @@ All API errors follow IETF RFC 9457 (`application/problem+json`, `SRC-GOV-007`).
 | `SRC-GOV-007` | `E1` | RFC 9457: Problem Details for HTTP APIs — IETF | `https://datatracker.ietf.org/doc/rfc9457/` | `2027-01-01` |
 | `SRC-GOV-008` | `E1` | The Digital Personal Data Protection Act, 2023 — MeitY, Government of India | `https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf` | `2027-01-01` |
 | `SRC-GOV-009` | `E4` | MSU DI Foundation `v1.0.0`, `MASTER_SRS.md` (`FR-ADMIN-001`), `WP-001`, and `MOD-02`–`MOD-16` Specifications — Divyesh Bambhaniya | `https://github.com/dhundhwana-arch/MSUDI` | `2027-01-01` |
+
+> **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-04: Realigned `1` AI Assistant references from `MOD-20` -> `SUB-AI-01`) without altering unrelated functional requirements.

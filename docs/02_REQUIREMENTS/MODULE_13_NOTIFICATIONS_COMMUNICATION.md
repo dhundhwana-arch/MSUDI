@@ -22,7 +22,7 @@
 | **Author & Owner** | Divyesh Bambhaniya |
 | **Evidence Baseline** | Repository `origin/main` (Foundation `v1.0.0`, `WP-001`, `MOD-02`–`MOD-12`), CloudEvents v1.0.2, IETF RFC 9457, TRAI TCCCPR 2018, OWASP Cheat Sheet Series, DPDP Act 2023, Public `msubaroda.ac.in` Contact Disclosures |
 | **Target Schema** | PostgreSQL `notifications` schema (with SQLite local Termux test parity) |
-| **API Prefix** | `/api/v1/notification-events/*`, `/api/v1/notifications/*`, `/api/v1/notification-templates/*`, `/api/v1/announcements/*`, `/api/v1/notification-channels/*` |
+| **API Prefix** | `/api/v1/notifications/events/*`, `/api/v1/notifications/*`, `/api/v1/notifications/templates/*`, `/api/v1/notifications/announcements/*`, `/api/v1/notifications/channels/*` |
 | **UI / Visual Scope** | Strictly Excluded (Backend, Event Orchestration, Data, API, Security & Reliability Architecture Only) |
 
 ### Version History
@@ -319,7 +319,7 @@ stateDiagram-v2
 | `FR-NTF-072` | Every outbound adapter call shall enforce a strict configurable network timeout (proposed default: `10s`) and attach a deterministic `attempt_idempotency_key` to prevent duplicate external sends on uncertain timeouts. | System | Must | `TS-NTF-013` |
 | `FR-NTF-073` | Jobs exhausting `max_attempts` shall move to `DEAD_LETTER` and create a `DeadLetterRecord` containing failure classification, attempt count, and last sanitized provider error. | System | Must | `TS-NTF-015` |
 | `FR-NTF-074` | `RL-N03` (Notification Operations Manager) shall be able to inspect `DeadLetterRecord` items and trigger controlled replay (single or bounded batch) with mandatory reason and expiry re-validation. | `RL-N03` | Must | `TS-NTF-015` |
-| `FR-NTF-075` | Delivery receipt webhooks (`POST /api/v1/notification-channels/{channel}/receipts`) shall verify provider cryptographic signatures and ignore out-of-order stale receipts (e.g., never regress `DELIVERED` back to `PROVIDER_ACCEPTED`). | System | Must | `TS-NTF-016` |
+| `FR-NTF-075` | Delivery receipt webhooks (`POST /api/v1/notifications/channels/{channel}/receipts`) shall verify provider cryptographic signatures and ignore out-of-order stale receipts (e.g., never regress `DELIVERED` back to `PROVIDER_ACCEPTED`). | System | Must | `TS-NTF-016` |
 | `FR-NTF-076` | Every delivery attempt shall be persisted in `delivery_attempts` with `attempt_no`, `started_at`, `completed_at`, `latency_ms`, `provider_status_code`, and `provider_message_id`. | System | Must | `TS-NTF-014` |
 
 ## 16. Reliability and Distributed Systems
@@ -368,7 +368,7 @@ stateDiagram-v2
 | **`MOD-17`** | Central administrative governance & authority policies | Enforces configured announcement & mandatory-policy approvals | Consumes authority scope bindings from `MOD-17`. |
 | **`MOD-18`** | University-wide analytics & institutional dashboards | Exports anonymized `DeliveryMetricSnapshot` aggregates | Zero recipient PII exported; `MOD-13` remains system of record for delivery logs. |
 | **`MOD-19`** | Cybersecurity controls, incident response & vault governance | Dispatches authorized security alerts under restricted policies | Zero vulnerability/forensic details in alerts; coordinates webhook/rate-limit security. |
-| **`MOD-20`** | AI University Assistant | Approved communication orchestration & multilingual draft assist | AI may draft templates/summaries for human review (`RL-N04`/`RL-N05`), never publish or dispatch autonomously. |
+| **`SUB-AI-01`** | AI University Assistant | Approved communication orchestration & multilingual draft assist | AI may draft templates/summaries for human review (`RL-N04`/`RL-N05`), never publish or dispatch autonomously. |
 
 ### 18.2 Mandatory Ownership Boundaries
 
@@ -492,15 +492,15 @@ MOD-13 defines **`46` conceptual REST endpoints** (`/api/v1/*`, JSON UTF-8, `MOD
 
 | # | Method | Endpoint | Purpose | Authorized Roles | Request / Response Summary | Validation, Idempotency & Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `POST` | `/api/v1/notification-events` | Ingest a standardized notification event from a source module. | `RL-N08` | **Req:** CloudEvents envelope + `Idempotency-Key`. **Res:** `202 Accepted` (`event_id`, `status`). | Schema + secret guard; `200` on exact dup, `409` hash mismatch, `422` schema error. Audit: `EVENT_INGESTED`. |
-| 2 | `GET` | `/api/v1/notification-events/{event_id}` | Inspect ingestion & orchestration summary of an event. | `RL-N08` (Own), `RL-N03`, `RL-N10` | **Res:** `200 OK` event status & aggregate job counts. | Scoped to producer for `RL-N08`; `403`/`404`. |
-| 3 | `POST` | `/api/v1/notification-events/producers` | Register a new authorized `EventProducer` module. | `RL-N02`, `RL-N09` | **Req:** `module_code`, `service_principal_id`, `allowed_event_prefixes`, `rate_limit_per_min`. **Res:** `201 Created`. | Unique `module_code` (`409`). Audit: `PRODUCER_REGISTERED`. |
-| 4 | `GET` | `/api/v1/notification-events/producers` | List registered event producers and quota states. | `RL-N02`, `RL-N03`, `RL-N09`, `RL-N10` | **Res:** `200 OK` paginated producers. | Read-only; zero secrets exposed. |
-| 5 | `PATCH` | `/api/v1/notification-events/producers/{producer_id}` | Update producer prefixes, rate limits, or suspend/revoke. | `RL-N02`, `RL-N09` | **Req:** `status?`, `rate_limit_per_min?`, `reason`. **Res:** `200 OK`. | Immediate enforcement. Audit: `PRODUCER_UPDATED`. |
-| 6 | `POST` | `/api/v1/notification-events/schemas` | Register a versioned JSON Schema for an `event_type`. | `RL-N02` | **Req:** `producer_id`, `event_type`, `version`, `json_schema_doc`. **Res:** `201 Created`. | Validates valid Draft 2020-12 JSON Schema (`422`). Audit: `SCHEMA_REGISTERED`. |
-| 7 | `GET` | `/api/v1/notification-events/schemas` | List active and deprecated event schemas. | `RL-N02`, `RL-N03`, `RL-N04`, `RL-N10` | **Res:** `200 OK` schema versions. | Filter by `event_type` / `status`. |
-| 8 | `POST` | `/api/v1/notification-events/schemas/validate` | Dry-run validate a synthetic event payload against a schema. | `RL-N02`, `RL-N08` | **Req:** `event_type`, `version`, `sample_payload`. **Res:** `200 OK` (`valid`, `errors[]`). | Zero persistence; safe CI test hook. |
-| 9 | `POST` | `/api/v1/notification-events/{event_id}/replay` | Controlled authorized replay of a previously ingested event. | `RL-N03`, `RL-N09` | **Req:** `replay_reason`, `target_failed_only`. **Res:** `202 Accepted`. | Mandatory reason; blocks duplicate sends to already-delivered recipients. Audit: `EVENT_REPLAYED`. |
+| 1 | `POST` | `/api/v1/notifications/events` | Ingest a standardized notification event from a source module. | `RL-N08` | **Req:** CloudEvents envelope + `Idempotency-Key`. **Res:** `202 Accepted` (`event_id`, `status`). | Schema + secret guard; `200` on exact dup, `409` hash mismatch, `422` schema error. Audit: `EVENT_INGESTED`. |
+| 2 | `GET` | `/api/v1/notifications/events/{event_id}` | Inspect ingestion & orchestration summary of an event. | `RL-N08` (Own), `RL-N03`, `RL-N10` | **Res:** `200 OK` event status & aggregate job counts. | Scoped to producer for `RL-N08`; `403`/`404`. |
+| 3 | `POST` | `/api/v1/notifications/events/producers` | Register a new authorized `EventProducer` module. | `RL-N02`, `RL-N09` | **Req:** `module_code`, `service_principal_id`, `allowed_event_prefixes`, `rate_limit_per_min`. **Res:** `201 Created`. | Unique `module_code` (`409`). Audit: `PRODUCER_REGISTERED`. |
+| 4 | `GET` | `/api/v1/notifications/events/producers` | List registered event producers and quota states. | `RL-N02`, `RL-N03`, `RL-N09`, `RL-N10` | **Res:** `200 OK` paginated producers. | Read-only; zero secrets exposed. |
+| 5 | `PATCH` | `/api/v1/notifications/events/producers/{producer_id}` | Update producer prefixes, rate limits, or suspend/revoke. | `RL-N02`, `RL-N09` | **Req:** `status?`, `rate_limit_per_min?`, `reason`. **Res:** `200 OK`. | Immediate enforcement. Audit: `PRODUCER_UPDATED`. |
+| 6 | `POST` | `/api/v1/notifications/events/schemas` | Register a versioned JSON Schema for an `event_type`. | `RL-N02` | **Req:** `producer_id`, `event_type`, `version`, `json_schema_doc`. **Res:** `201 Created`. | Validates valid Draft 2020-12 JSON Schema (`422`). Audit: `SCHEMA_REGISTERED`. |
+| 7 | `GET` | `/api/v1/notifications/events/schemas` | List active and deprecated event schemas. | `RL-N02`, `RL-N03`, `RL-N04`, `RL-N10` | **Res:** `200 OK` schema versions. | Filter by `event_type` / `status`. |
+| 8 | `POST` | `/api/v1/notifications/events/schemas/validate` | Dry-run validate a synthetic event payload against a schema. | `RL-N02`, `RL-N08` | **Req:** `event_type`, `version`, `sample_payload`. **Res:** `200 OK` (`valid`, `errors[]`). | Zero persistence; safe CI test hook. |
+| 9 | `POST` | `/api/v1/notifications/events/{event_id}/replay` | Controlled authorized replay of a previously ingested event. | `RL-N03`, `RL-N09` | **Req:** `replay_reason`, `target_failed_only`. **Res:** `202 Accepted`. | Mandatory reason; blocks duplicate sends to already-delivered recipients. Audit: `EVENT_REPLAYED`. |
 
 ### 21.2 Policies, Templates & Languages (`10`–`20`)
 
@@ -509,14 +509,14 @@ MOD-13 defines **`46` conceptual REST endpoints** (`/api/v1/*`, JSON UTF-8, `MOD
 | 10 | `POST` | `/api/v1/notifications/policies` | Create a new `NotificationPolicy`. | `RL-N02` | **Req:** `event_type`, `classification`, `channels_ordered`, `template_code`, `retry_policy_id`, `ttl_seconds`. **Res:** `201 Created`. | Validates template & retry policy exist (`422`). Audit: `POLICY_CREATED`. |
 | 11 | `GET` | `/api/v1/notifications/policies` | List configured notification policies. | `RL-N02`–`RL-N06`, `RL-N10` | **Res:** `200 OK` paginated policies. | Filter by `event_type`/`classification`. |
 | 12 | `PUT` | `/api/v1/notifications/policies/{policy_id}` | Update a notification policy (mandatory flag gated by `RL-N06`). | `RL-N02`, `RL-N06` | **Req:** Updated policy fields + `change_reason`. **Res:** `200 OK`. | Audit diff recorded (`POLICY_UPDATED`). |
-| 13 | `POST` | `/api/v1/notification-templates` | Create a logical `NotificationTemplate` container. | `RL-N04` | **Req:** `template_code`, `event_type`, `owner_role_code`. **Res:** `201 Created`. | Unique `template_code` (`409`). Audit: `TEMPLATE_CREATED`. |
-| 14 | `GET` | `/api/v1/notification-templates` | List templates and published version statuses. | `RL-N02`–`RL-N07`, `RL-N10` | **Query:** `event_type`, `channel`, `lang`, `status`. **Res:** `200 OK`. | Read-only. |
-| 15 | `POST` | `/api/v1/notification-templates/{template_id}/versions` | Create a new localized `DRAFT` template version + variable schema. | `RL-N04` | **Req:** `channel`, `language_code`, `subject_template`, `body_template`, `variables[]`, `external_dlt_template_id?`. **Res:** `201 Created`. | Rejects unsafe template syntax (`422`). Audit: `TEMPLATE_VERSION_CREATED`. |
-| 16 | `POST` | `/api/v1/notification-templates/versions/{version_id}/submit` | Submit a `DRAFT` template version to `UNDER_REVIEW`. | `RL-N04` | **Res:** `200 OK` (`lifecycle_status: UNDER_REVIEW`). | Requires `>= 1` validated body. Audit: `TEMPLATE_SUBMITTED`. |
-| 17 | `POST` | `/api/v1/notification-templates/versions/{version_id}/review` | Approve/publish or reject a template version (`SoD-NTF-01`). | `RL-N05` | **Req:** `decision` (`APPROVE_PUBLISH`/`REJECT`), `remarks`, `effective_from?`. **Res:** `200 OK`. | `403` if `approved_by == created_by`. Audit: `TEMPLATE_REVIEWED`. |
-| 18 | `POST` | `/api/v1/notification-templates/versions/{version_id}/retire` | Retire an active template version. | `RL-N05`, `RL-N02` | **Req:** `retire_reason`. **Res:** `200 OK` (`RETIRED`). | Preserves historical references. Audit: `TEMPLATE_RETIRED`. |
-| 19 | `POST` | `/api/v1/notification-templates/versions/{version_id}/preview` | Safe sandbox render preview with SMS segment calculation. | `RL-N04`, `RL-N05` | **Req:** `sample_variables_json`. **Res:** `200 OK` (`rendered_subject`, `rendered_body`, `sms_encoding`, `sms_segments`). | Zero dispatch; validates variable schema. |
-| 20 | `GET` | `/api/v1/notification-templates/languages` | List supported BCP-47 languages and fallback rules. | All authenticated roles | **Res:** `200 OK` (`en`, `gu`, `hi` configs). | Cacheable read-only. |
+| 13 | `POST` | `/api/v1/notifications/templates` | Create a logical `NotificationTemplate` container. | `RL-N04` | **Req:** `template_code`, `event_type`, `owner_role_code`. **Res:** `201 Created`. | Unique `template_code` (`409`). Audit: `TEMPLATE_CREATED`. |
+| 14 | `GET` | `/api/v1/notifications/templates` | List templates and published version statuses. | `RL-N02`–`RL-N07`, `RL-N10` | **Query:** `event_type`, `channel`, `lang`, `status`. **Res:** `200 OK`. | Read-only. |
+| 15 | `POST` | `/api/v1/notifications/templates/{template_id}/versions` | Create a new localized `DRAFT` template version + variable schema. | `RL-N04` | **Req:** `channel`, `language_code`, `subject_template`, `body_template`, `variables[]`, `external_dlt_template_id?`. **Res:** `201 Created`. | Rejects unsafe template syntax (`422`). Audit: `TEMPLATE_VERSION_CREATED`. |
+| 16 | `POST` | `/api/v1/notifications/templates/versions/{version_id}/submit` | Submit a `DRAFT` template version to `UNDER_REVIEW`. | `RL-N04` | **Res:** `200 OK` (`lifecycle_status: UNDER_REVIEW`). | Requires `>= 1` validated body. Audit: `TEMPLATE_SUBMITTED`. |
+| 17 | `POST` | `/api/v1/notifications/templates/versions/{version_id}/review` | Approve/publish or reject a template version (`SoD-NTF-01`). | `RL-N05` | **Req:** `decision` (`APPROVE_PUBLISH`/`REJECT`), `remarks`, `effective_from?`. **Res:** `200 OK`. | `403` if `approved_by == created_by`. Audit: `TEMPLATE_REVIEWED`. |
+| 18 | `POST` | `/api/v1/notifications/templates/versions/{version_id}/retire` | Retire an active template version. | `RL-N05`, `RL-N02` | **Req:** `retire_reason`. **Res:** `200 OK` (`RETIRED`). | Preserves historical references. Audit: `TEMPLATE_RETIRED`. |
+| 19 | `POST` | `/api/v1/notifications/templates/versions/{version_id}/preview` | Safe sandbox render preview with SMS segment calculation. | `RL-N04`, `RL-N05` | **Req:** `sample_variables_json`. **Res:** `200 OK` (`rendered_subject`, `rendered_body`, `sms_encoding`, `sms_segments`). | Zero dispatch; validates variable schema. |
+| 20 | `GET` | `/api/v1/notifications/templates/languages` | List supported BCP-47 languages and fallback rules. | All authenticated roles | **Res:** `200 OK` (`en`, `gu`, `hi` configs). | Cacheable read-only. |
 
 ### 21.3 Preferences, Consent, In-App Inbox & Device Tokens (`21`–`29`)
 
@@ -536,13 +536,13 @@ MOD-13 defines **`46` conceptual REST endpoints** (`/api/v1/*`, JSON UTF-8, `MOD
 
 | # | Method | Endpoint | Purpose | Authorized Roles | Request / Response Summary | Validation, Idempotency & Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 30 | `GET` | `/api/v1/notification-channels` | List channel configurations, enabled states, and provider health. | `RL-N02`, `RL-N03`, `RL-N09`, `RL-N10`, `RL-N12` | **Res:** `200 OK` channels + `circuit_state` (zero credentials). | Read-only. |
-| 31 | `PUT` | `/api/v1/notification-channels/{channel_code}` | Update channel rate caps, sandbox flag, or enablement. | `RL-N12`, `RL-N09` | **Req:** `is_enabled`, `max_rate_per_sec`, `sandbox_mode`, `reason`. **Res:** `200 OK`. | Audit: `CHANNEL_CONFIG_UPDATED`. |
-| 32 | `POST` | `/api/v1/notification-channels/{channel_code}/providers` | Register or update a provider adapter reference (`credential_vault_ref` only). | `RL-N12`, `RL-N09` | **Req:** `provider_code`, `adapter_class`, `endpoint_url`, `credential_vault_ref`, `timeout_ms`. **Res:** `201 Created`. | Rejects raw secrets (`422`). Audit: `PROVIDER_CONFIG_UPDATED`. |
+| 30 | `GET` | `/api/v1/notifications/channels` | List channel configurations, enabled states, and provider health. | `RL-N02`, `RL-N03`, `RL-N09`, `RL-N10`, `RL-N12` | **Res:** `200 OK` channels + `circuit_state` (zero credentials). | Read-only. |
+| 31 | `PUT` | `/api/v1/notifications/channels/{channel_code}` | Update channel rate caps, sandbox flag, or enablement. | `RL-N12`, `RL-N09` | **Req:** `is_enabled`, `max_rate_per_sec`, `sandbox_mode`, `reason`. **Res:** `200 OK`. | Audit: `CHANNEL_CONFIG_UPDATED`. |
+| 32 | `POST` | `/api/v1/notifications/channels/{channel_code}/providers` | Register or update a provider adapter reference (`credential_vault_ref` only). | `RL-N12`, `RL-N09` | **Req:** `provider_code`, `adapter_class`, `endpoint_url`, `credential_vault_ref`, `timeout_ms`. **Res:** `201 Created`. | Rejects raw secrets (`422`). Audit: `PROVIDER_CONFIG_UPDATED`. |
 | 33 | `GET` | `/api/v1/notifications/jobs` | Query delivery jobs by status, channel, event, or correlation ID. | `RL-N03`, `RL-N09`, `RL-N10`, `RL-N12` | **Query:** `status`, `channel`, `correlation_id`, `cursor`. **Res:** `200 OK`. | Returns metadata only — no decrypted contact PII. |
 | 34 | `GET` | `/api/v1/notifications/jobs/{job_id}/attempts` | Retrieve attempt history and sanitized provider responses for a job. | `RL-N03`, `RL-N09`, `RL-N10` | **Res:** `200 OK` `DeliveryAttempt[]` + `DeliveryStatusHistory[]`. | Read-only. |
 | 35 | `POST` | `/api/v1/notifications/jobs/{job_id}/cancel` | Cancel a `QUEUED` or `SCHEDULED` job prior to dispatch. | `RL-N03`, `RL-N06` | **Req:** `cancel_reason`. **Res:** `200 OK` (`CANCELLED`). | `409` if already dispatched. Audit: `JOB_CANCELLED`. |
-| 36 | `POST` | `/api/v1/notification-channels/{channel_code}/receipts` | Provider webhook endpoint for verified delivery/bounce receipts. | Signed Provider Webhook | **Req:** Provider payload + HMAC signature header. **Res:** `202 Accepted`. | `401` invalid signature; idempotent dedup. Audit: `RECEIPT_PROCESSED`. |
+| 36 | `POST` | `/api/v1/notifications/channels/{channel_code}/receipts` | Provider webhook endpoint for verified delivery/bounce receipts. | Signed Provider Webhook | **Req:** Provider payload + HMAC signature header. **Res:** `202 Accepted`. | `401` invalid signature; idempotent dedup. Audit: `RECEIPT_PROCESSED`. |
 | 37 | `GET` | `/api/v1/notifications/dead-letter` | List open `DeadLetterRecord` entries for operational triage. | `RL-N03`, `RL-N09`, `RL-N10` | **Query:** `entity_type`, `status`, `cursor`. **Res:** `200 OK`. | Sanitized error summaries only. |
 | 38 | `POST` | `/api/v1/notifications/dead-letter/{dlq_id}/replay` | Replay or discard a dead-lettered event or delivery job. | `RL-N03` | **Req:** `action` (`REPLAY`/`DISCARD`), `reason`. **Res:** `202 Accepted`. | Re-checks TTL expiry before requeuing. Audit: `DLQ_ACTION_EXECUTED`. |
 
@@ -550,12 +550,12 @@ MOD-13 defines **`46` conceptual REST endpoints** (`/api/v1/*`, JSON UTF-8, `MOD
 
 | # | Method | Endpoint | Purpose | Authorized Roles | Request / Response Summary | Validation, Idempotency & Audit |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 39 | `POST` | `/api/v1/announcements` | Create a new `DRAFT` institutional announcement with scoped audience. | `RL-N07` | **Req:** `category_code`, `priority`, `channels[]`, multilingual titles/bodies, `audiences[]`, `publish_at`, `expires_at`. **Res:** `201 Created`. | Enforces author's `MOD-08` scope (`403` out-of-scope). Audit: `ANNOUNCEMENT_CREATED`. |
-| 40 | `GET` | `/api/v1/announcements` | List announcements (published for `RL-N01`; drafts/pending for authorized staff). | `RL-N01` (Pub), `RL-N06`, `RL-N07`, `RL-N03` | **Query:** `category`, `status`, `lang`, `cursor`. **Res:** `200 OK`. | Role-filtered projection. |
-| 41 | `POST` | `/api/v1/announcements/{announcement_id}/submit` | Submit a `DRAFT` announcement for approval. | `RL-N07` (Own) | **Res:** `200 OK` (`UNDER_REVIEW`). | Validates audience & multilingual fields. Audit: `ANNOUNCEMENT_SUBMITTED`. |
-| 42 | `POST` | `/api/v1/announcements/{announcement_id}/review` | Approve (schedule/publish) or reject an announcement (`SoD-NTF-02`). | `RL-N06` | **Req:** `decision` (`APPROVE`/`REJECT`), `remarks`. **Res:** `200 OK`. | `403` if self-approval or insufficient scope for university-wide broadcast. Audit: `ANNOUNCEMENT_REVIEWED`. |
-| 43 | `POST` | `/api/v1/announcements/{announcement_id}/cancel` | Cancel a scheduled or in-progress announcement. | `RL-N06`, `RL-N03` | **Req:** `cancel_reason`. **Res:** `200 OK` (`CANCELLED`). | Cancels remaining `QUEUED`/`SCHEDULED` jobs. Audit: `ANNOUNCEMENT_CANCELLED`. |
-| 44 | `POST` | `/api/v1/announcements/{announcement_id}/revise` | Create a linked corrective revision of a published announcement. | `RL-N07` | **Req:** Updated fields + `revision_reason`. **Res:** `201 Created` (`supersedes_announcement_id`). | Preserves original published notice immutably. Audit: `ANNOUNCEMENT_REVISED`. |
+| 39 | `POST` | `/api/v1/notifications/announcements` | Create a new `DRAFT` institutional announcement with scoped audience. | `RL-N07` | **Req:** `category_code`, `priority`, `channels[]`, multilingual titles/bodies, `audiences[]`, `publish_at`, `expires_at`. **Res:** `201 Created`. | Enforces author's `MOD-08` scope (`403` out-of-scope). Audit: `ANNOUNCEMENT_CREATED`. |
+| 40 | `GET` | `/api/v1/notifications/announcements` | List announcements (published for `RL-N01`; drafts/pending for authorized staff). | `RL-N01` (Pub), `RL-N06`, `RL-N07`, `RL-N03` | **Query:** `category`, `status`, `lang`, `cursor`. **Res:** `200 OK`. | Role-filtered projection. |
+| 41 | `POST` | `/api/v1/notifications/announcements/{announcement_id}/submit` | Submit a `DRAFT` announcement for approval. | `RL-N07` (Own) | **Res:** `200 OK` (`UNDER_REVIEW`). | Validates audience & multilingual fields. Audit: `ANNOUNCEMENT_SUBMITTED`. |
+| 42 | `POST` | `/api/v1/notifications/announcements/{announcement_id}/review` | Approve (schedule/publish) or reject an announcement (`SoD-NTF-02`). | `RL-N06` | **Req:** `decision` (`APPROVE`/`REJECT`), `remarks`. **Res:** `200 OK`. | `403` if self-approval or insufficient scope for university-wide broadcast. Audit: `ANNOUNCEMENT_REVIEWED`. |
+| 43 | `POST` | `/api/v1/notifications/announcements/{announcement_id}/cancel` | Cancel a scheduled or in-progress announcement. | `RL-N06`, `RL-N03` | **Req:** `cancel_reason`. **Res:** `200 OK` (`CANCELLED`). | Cancels remaining `QUEUED`/`SCHEDULED` jobs. Audit: `ANNOUNCEMENT_CANCELLED`. |
+| 44 | `POST` | `/api/v1/notifications/announcements/{announcement_id}/revise` | Create a linked corrective revision of a published announcement. | `RL-N07` | **Req:** Updated fields + `revision_reason`. **Res:** `201 Created` (`supersedes_announcement_id`). | Preserves original published notice immutably. Audit: `ANNOUNCEMENT_REVISED`. |
 | 45 | `GET` | `/api/v1/notifications/audit-events` | Query hash-chained `communication_audit_events` & verify integrity. | `RL-N10`, `RL-N03` (Ops) | **Query:** `correlation_id`, `event_type`, `from`, `to`, `verify_chain`. **Res:** `200 OK` + `chain_valid`. | Strictly read-only (`SoD-NTF-03`). Audit: `AUDIT_LOG_QUERIED`. |
 | 46 | `GET` | `/api/v1/notifications/metrics` | Retrieve anonymized `DeliveryMetricSnapshot` aggregates (`MOD-18` feed). | `RL-N02`, `RL-N03`, `RL-N06`, `RL-N11` | **Query:** `period_type`, `channel`, `source_module`, `from`, `to`. **Res:** `200 OK` metrics. | Zero recipient PII; distinguishes accepted vs. delivered vs. read. |
 
@@ -572,7 +572,7 @@ sequenceDiagram
     participant Adapter as Channel Adapter (Email / SMS / Push / In-App)
     participant Provider as External Provider / Inbox
 
-    Producer->>API: POST /api/v1/notification-events (JWT + Idempotency-Key + CloudEvent)
+    Producer->>API: POST /api/v1/notifications/events (JWT + Idempotency-Key + CloudEvent)
     API->>API: Authenticate Producer, Validate JSON Schema & Secret Guard
     API->>DB: ACID Txn: Insert Event + IdempotencyRecord + Outbox + Audit
     API-->>Producer: 202 Accepted (event_id, correlation_id)
@@ -830,7 +830,7 @@ All API errors follow **IETF RFC 9457 Problem Details** (`SRC-NTF-002`) with `co
 
 1. **Approved Messaging-Platform Adapters:** Plug-in support for institutionally approved messaging platforms (e.g., WhatsApp Business API) gated by explicit user opt-in consent and vault credentials.
 2. **Dedicated Message Broker Seam:** Optional outbox-to-Kafka/RabbitMQ bridge when sustained campus notification throughput exceeds modular-monolith DB polling capacity (`ORQ-NTF-012`).
-3. **AI-Assisted Multilingual Template Drafting (`MOD-20`):** Advisory Gujarati/Hindi translation drafting for `RL-N04` editors while preserving strict human approval (`SoD-NTF-01`).
+3. **AI-Assisted Multilingual Template Drafting (`SUB-AI-01`):** Advisory Gujarati/Hindi translation drafting for `RL-N04` editors while preserving strict human approval (`SoD-NTF-01`).
 4. **Adaptive Send-Time Optimization:** Delivering non-urgent digest summaries during peak student portal engagement windows while strictly respecting quiet hours.
 5. **Emergency Campus Broadcast Mode:** Dedicated `CRITICAL` multi-channel campus safety broadcast workflow coordinated with `MOD-10` and `MOD-19`.
 
@@ -850,3 +850,5 @@ All API errors follow **IETF RFC 9457 Problem Details** (`SRC-NTF-002`) with `co
 | **Quiet Hours** | User-configured local time window during which non-mandatory, non-exempt notifications are deferred to `SCHEDULED`. |
 | **Transactional Outbox** | Database table (`transactional_outbox_records`) written in the same ACID transaction as event ingestion to guarantee reliable asynchronous dispatch. |
 | **UCS-2** | 16-bit Unicode SMS encoding required for Gujarati and Hindi scripts (`70` characters per single SMS segment, `67` per concatenated segment). |
+
+> **Phase 02 Harmonization Note (`MSU-DI-AUDIT-001`, 2027-01-01):** Applied approved P0 corrections (COR-03: `/api/v1/notifications/announcements` -> `/api/v1/notifications/announcements` (7 occurrences); COR-03: `/api/v1/notifications/channels` -> `/api/v1/notifications/channels` (6 occurrences); COR-03: `/api/v1/notifications/events` -> `/api/v1/notifications/events` (11 occurrences); COR-03: `/api/v1/notifications/templates` -> `/api/v1/notifications/templates` (9 occurrences); COR-04: Realigned `2` AI Assistant references from `MOD-20` -> `SUB-AI-01`) without altering unrelated functional requirements.

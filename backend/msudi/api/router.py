@@ -2,6 +2,8 @@
 
 Runs natively on Python 3 standard library (Termux-compatible) and is also
 wrapped cleanly by `fastapi_app.py` when FastAPI is installed.
+Automatically records authentication and authorization denials into MOD-19
+Tier 1 audit without storing raw tokens or secrets.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from backend.msudi.core.audit import record_tier1_audit
 from backend.msudi.core.errors import PROBLEM_MEDIA_TYPE, ProblemError, forbidden, not_found, unauthorized
 from backend.msudi.core.ids import generate_uuidv7
 
@@ -102,6 +105,38 @@ class MSUDIBackendApp:
             raise unauthorized("Session has been revoked.")
         return claims
 
+    def _audit_access_denial(
+        self,
+        *,
+        req: Request,
+        action: str,
+        reason: str,
+        required_permission: str | None = None,
+    ) -> None:
+        """Record authorization/authentication denials into MOD-19 Tier 1 audit safely."""
+        try:
+            actor_id = req.principal.get("sub") if req.principal else None
+            record_tier1_audit(
+                self.db.connection,
+                module_id="MOD-19",
+                action=action,
+                resource_type="api_route",
+                resource_id=f"{req.method} {req.path}",
+                outcome="DENIED",
+                actor_user_id=actor_id,
+                correlation_id=req.correlation_id,
+                details={
+                    "method": req.method,
+                    "path": req.path,
+                    "required_permission": required_permission or "",
+                    "reason": reason,
+                },
+            )
+            self.db.connection.commit()
+        except Exception:
+            # Never mask the original HTTP 401/403 response if audit logging fails
+            pass
+
     def dispatch(
         self,
         method: str,
@@ -146,12 +181,32 @@ class MSUDIBackendApp:
                 raise not_found(f"No route registered for {req.method} {req.path}")
 
             if matched.auth_required:
-                req.principal = self._authenticate(req)
+                try:
+                    req.principal = self._authenticate(req)
+                except ProblemError as auth_err:
+                    self._audit_access_denial(
+                        req=req,
+                        action="security.auth.unauthenticated",
+                        reason=auth_err.detail,
+                    )
+                    raise
                 if matched.require_mfa and not req.principal.get("mfa"):
+                    self._audit_access_denial(
+                        req=req,
+                        action="security.authz.mfa_denied",
+                        reason="MFA-verified session required",
+                        required_permission=matched.required_permission,
+                    )
                     raise forbidden("MFA-verified session is required for this privileged operation.")
                 if matched.required_permission:
                     perms = set(req.principal.get("perms", []))
                     if matched.required_permission not in perms:
+                        self._audit_access_denial(
+                            req=req,
+                            action="security.authz.permission_denied",
+                            reason=f"Missing required permission: {matched.required_permission}",
+                            required_permission=matched.required_permission,
+                        )
                         raise forbidden(f"Missing required permission: {matched.required_permission}")
 
             status, payload = matched.handler(req)

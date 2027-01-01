@@ -43,6 +43,15 @@ BASE_PERMISSIONS: tuple[tuple[str, str, str], ...] = (
     ("events:manage", "MOD-14", "Manage campus events and campus opportunities"),
     ("research:manage", "MOD-15", "Manage research projects and ethics approvals"),
     ("placements:manage", "MOD-16", "Manage alumni directory and placement opportunities"),
+    ("governance:read", "MOD-17", "Read institutional governance bodies, policies, decisions, and history"),
+    ("governance:manage", "MOD-17", "Create governance bodies, draft policies, and propose institutional decisions"),
+    ("governance:approve", "MOD-17", "Approve and publish governance policies and institutional decisions"),
+    ("analytics:read", "MOD-18", "Read aggregated institutional and department analytics and reports"),
+    ("analytics:reports:generate", "MOD-18", "Generate and persist aggregated institutional analytics reports"),
+    ("security:audit:write", "MOD-19", "Record classified security audit events and manage retention policies"),
+    ("security:privacy:manage", "MOD-19", "Review and resolve privacy/DPDP requests"),
+    ("integration:read", "MOD-20", "Read integration connectors, API versions, health, outbox, and safe logs"),
+    ("integration:manage", "MOD-20", "Register/manage mock connectors, API versions, and synthetic adapter calls"),
 )
 
 BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
@@ -80,6 +89,15 @@ BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
             "events:manage",
             "research:manage",
             "placements:manage",
+            "governance:read",
+            "governance:manage",
+            "governance:approve",
+            "analytics:read",
+            "analytics:reports:generate",
+            "security:audit:write",
+            "security:privacy:manage",
+            "integration:read",
+            "integration:manage",
         ),
     ),
     (

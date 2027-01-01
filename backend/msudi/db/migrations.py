@@ -613,6 +613,147 @@ MIGRATIONS: tuple[Migration, ...] = (
         );
         """,
     ),
+    Migration(
+        version="V004",
+        description="MOD-17..MOD-20 institutional governance, analytics, security/privacy, and integration gateway schemas",
+        sql="""
+        -- MOD-17: governance (Institutional Bodies, Policies, Decisions & Tier 2 History)
+        CREATE TABLE IF NOT EXISTS governance__bodies (
+            id TEXT PRIMARY KEY,
+            code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            body_type TEXT NOT NULL CHECK (body_type IN ('BOARD', 'SENATE', 'COMMITTEE', 'COUNCIL', 'OFFICE')),
+            parent_body_id TEXT REFERENCES governance__bodies(id),
+            chair_user_id TEXT,
+            status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'SUSPENDED', 'DISSOLVED')),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS governance__policies (
+            id TEXT PRIMARY KEY,
+            policy_code TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            category TEXT NOT NULL,
+            version_number INTEGER NOT NULL DEFAULT 1 CHECK (version_number >= 1),
+            owner_body_id TEXT NOT NULL REFERENCES governance__bodies(id),
+            status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'IN_REVIEW', 'APPROVED', 'PUBLISHED', 'SUPERSEDED', 'RETIRED')),
+            content_summary TEXT NOT NULL,
+            effective_date TEXT,
+            created_by TEXT NOT NULL,
+            approved_by TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS governance__decisions (
+            id TEXT PRIMARY KEY,
+            decision_no TEXT NOT NULL UNIQUE,
+            body_id TEXT NOT NULL REFERENCES governance__bodies(id),
+            policy_id TEXT REFERENCES governance__policies(id),
+            title TEXT NOT NULL,
+            decision_type TEXT NOT NULL CHECK (decision_type IN ('RESOLUTION', 'CIRCULAR', 'DIRECTIVE', 'APPROVAL')),
+            status TEXT NOT NULL DEFAULT 'PROPOSED' CHECK (status IN ('PROPOSED', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'IMPLEMENTED', 'WITHDRAWN')),
+            proposed_by TEXT NOT NULL,
+            reviewed_by TEXT,
+            approved_by TEXT,
+            rationale TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS governance__history (
+            id TEXT PRIMARY KEY,
+            entity_type TEXT NOT NULL CHECK (entity_type IN ('BODY', 'POLICY', 'DECISION')),
+            entity_id TEXT NOT NULL,
+            from_status TEXT,
+            to_status TEXT NOT NULL,
+            actor_user_id TEXT NOT NULL,
+            note TEXT NOT NULL,
+            occurred_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_gov_history_entity ON governance__history(entity_type, entity_id);
+
+        -- MOD-18: analytics (Aggregated Institutional Reports & Snapshots — zero PII)
+        CREATE TABLE IF NOT EXISTS analytics__report_runs (
+            id TEXT PRIMARY KEY,
+            report_type TEXT NOT NULL CHECK (report_type IN ('INSTITUTIONAL_OVERVIEW', 'ACADEMIC_SUMMARY', 'DEPARTMENT_METRICS', 'ADMIN_COMPLIANCE')),
+            requested_by TEXT NOT NULL,
+            scope_department_id TEXT,
+            k_anonymity_threshold INTEGER NOT NULL DEFAULT 5 CHECK (k_anonymity_threshold >= 5),
+            synthetic_data_disclaimer TEXT NOT NULL,
+            summary_json TEXT NOT NULL,
+            generated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_analytics_reports_type ON analytics__report_runs(report_type, generated_at);
+
+        -- MOD-19: security (Classifications, Retention Policies & DPDP Privacy Requests)
+        CREATE TABLE IF NOT EXISTS security__classifications (
+            id TEXT PRIMARY KEY,
+            category_code TEXT NOT NULL UNIQUE,
+            severity TEXT NOT NULL CHECK (severity IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
+            retention_days INTEGER NOT NULL CHECK (retention_days >= 1),
+            pii_redaction_required INTEGER NOT NULL DEFAULT 1,
+            description TEXT NOT NULL,
+            updated_by TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS security__privacy_requests (
+            id TEXT PRIMARY KEY,
+            request_no TEXT NOT NULL UNIQUE,
+            subject_user_id TEXT NOT NULL,
+            request_type TEXT NOT NULL CHECK (request_type IN ('CONSENT_GRANT', 'CONSENT_WITHDRAW', 'ACCESS_EXPORT', 'CORRECTION', 'ERASURE_REVIEW')),
+            purpose TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_REVIEW', 'COMPLETED', 'REJECTED')),
+            handled_by TEXT,
+            notes TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_sec_privacy_subject ON security__privacy_requests(subject_user_id, status);
+
+        -- MOD-20: integration (Mock Connector Registry, API Versions & Safe Request Logs)
+        CREATE TABLE IF NOT EXISTS integration__connectors (
+            id TEXT PRIMARY KEY,
+            connector_code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            adapter_type TEXT NOT NULL CHECK (adapter_type IN ('MOCK_EXTERNAL', 'INTERNAL_MODULE', 'SYNTHETIC_WEBHOOK')),
+            api_version TEXT NOT NULL,
+            base_endpoint TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'REGISTERED' CHECK (status IN ('REGISTERED', 'ACTIVE', 'SUSPENDED', 'RETIRED')),
+            is_mock_only INTEGER NOT NULL DEFAULT 1 CHECK (is_mock_only = 1),
+            owner_module TEXT NOT NULL,
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS integration__api_versions (
+            id TEXT PRIMARY KEY,
+            api_version TEXT NOT NULL UNIQUE,
+            status TEXT NOT NULL CHECK (status IN ('CURRENT', 'SUPPORTED', 'DEPRECATED', 'RETIRED')),
+            release_date TEXT NOT NULL,
+            sunset_date TEXT,
+            notes TEXT NOT NULL,
+            updated_by TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS integration__request_logs (
+            id TEXT PRIMARY KEY,
+            connector_id TEXT NOT NULL REFERENCES integration__connectors(id),
+            correlation_id TEXT NOT NULL,
+            actor_user_id TEXT NOT NULL,
+            operation TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('SUCCESS', 'VALIDATION_ERROR', 'ADAPTER_ERROR', 'SUSPENDED_BLOCKED')),
+            latency_ms INTEGER NOT NULL CHECK (latency_ms >= 0),
+            error_code TEXT,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_int_req_logs_corr ON integration__request_logs(correlation_id);
+        """,
+    ),
 )
 
 

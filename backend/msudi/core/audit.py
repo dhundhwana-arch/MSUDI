@@ -3,6 +3,8 @@
 Implements COR-06 Two-Tier Audit Architecture:
 - Tier 1 (`audit__audit_events`): Append-only, SHA-256 hash-chained security,
   authentication, RBAC/SoD, approval, and administrative audit store.
+- Sensitive-data redaction: Never stores passwords, raw tokens, secrets, or
+  credentials in audit records.
 - Transactional Outbox (`integration__outbox_events`): Durable domain event
   handoff table written inside the same database transaction.
 """
@@ -19,9 +21,39 @@ from backend.msudi.core.ids import generate_uuidv7
 
 GENESIS_HASH = "0" * 64
 
+_SENSITIVE_KEY_TOKENS: tuple[str, ...] = (
+    "password",
+    "secret",
+    "token",
+    "authorization",
+    "api_key",
+    "apikey",
+    "credential",
+    "private_key",
+    "passphrase",
+    "totp_code",
+    "otp",
+)
+
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def redact_sensitive_payload(value: Any) -> Any:
+    """Recursively redact sensitive keys so secrets/tokens/passwords never reach Tier 1 audit logs."""
+    if isinstance(value, dict):
+        cleaned: dict[str, Any] = {}
+        for k, v in value.items():
+            k_lower = str(k).lower()
+            if any(tok in k_lower for tok in _SENSITIVE_KEY_TOKENS):
+                cleaned[str(k)] = "[REDACTED]"
+            else:
+                cleaned[str(k)] = redact_sensitive_payload(v)
+        return cleaned
+    if isinstance(value, list):
+        return [redact_sensitive_payload(item) for item in value]
+    return value
 
 
 def _compute_entry_hash(
@@ -68,7 +100,7 @@ def record_tier1_audit(
     resource_id: str | None = None,
     details: dict[str, Any] | None = None,
 ) -> str:
-    """Append a tamper-evident hash-chained Tier 1 audit event."""
+    """Append a tamper-evident hash-chained Tier 1 audit event (with mandatory secret redaction)."""
     row = conn.execute(
         "SELECT entry_hash FROM audit__audit_events ORDER BY seq_no DESC LIMIT 1"
     ).fetchone()
@@ -76,7 +108,8 @@ def record_tier1_audit(
 
     event_id = generate_uuidv7()
     occurred_at = utc_now_iso()
-    details_json = json.dumps(details or {}, sort_keys=True, separators=(",", ":"))
+    safe_details = redact_sensitive_payload(details or {})
+    details_json = json.dumps(safe_details, sort_keys=True, separators=(",", ":"))
     entry_hash = _compute_entry_hash(
         event_id=event_id,
         prev_hash=prev_hash,

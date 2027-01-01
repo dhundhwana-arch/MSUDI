@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://msu-di.local/schemas/requirements.schema.json",
+  "title": "MSU DI Structured Requirement Schema",
+  "description": "JSON Schema defining the structure and validation rules for individual functional and non-functional requirements in MSU DI (MSU Digital Infrastructure).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requirement_id",
+    "title",
+    "description",
+    "category",
+    "priority",
+    "status",
+    "acceptance_criteria",
+    "dependencies"
+  ],
+  "properties": {
+    "requirement_id": {
+      "type": "string",
+      "description": "Globally unique requirement identifier (e.g., FR-AUTH-001, NFR-SEC-001).",
+      "pattern": "^(FR|NFR)-[A-Z][A-Z0-9_]*-[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "description": "Concise human-readable title of the requirement.",
+      "minLength": 5,
+      "maxLength": 140
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed, testable specification of what the system must do or satisfy.",
+      "minLength": 20
+    },
+    "category": {
+      "type": "string",
+      "description": "Institutional domain or non-functional quality category.",
+      "enum": [
+        "Identity & Authentication",
+        "Student Services",
+        "Faculty Services",
+        "Academic Management",
+        "Examination Management",
+        "Admission Management",
+        "Financial Management",
+        "Department Administration",
+        "University Administration",
+        "Research and Innovation",
+        "Library Services",
+        "Hostel Services",
+        "Student Welfare",
+        "Communication",
+        "Institutional Analytics",
+        "Artificial Intelligence",
+        "Cybersecurity",
+        "Performance",
+        "Scalability",
+        "Availability",
+        "Reliability",
+        "Accessibility",
+        "Localization",
+        "Portability",
+        "Maintainability",
+        "Privacy & Governance"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "description": "Implementation priority level.",
+      "enum": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "description": "Verified engineering lifecycle status.",
+      "enum": [
+        "Implemented",
+        "Tested",
+        "Partially Implemented",
+        "Planned",
+        "Blocked",
+        "Requires Institutional Authorization"
+      ]
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "description": "List of objective, verifiable conditions required to accept the requirement.",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 10
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "List of upstream requirement IDs on which this requirement depends (may be empty).",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(FR|NFR)-[A-Z][A-Z0-9_]*-[0-9]{3}$"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Optional architectural or operational justification for the requirement."
+    },
+    "target_phase": {
+      "type": "string",
+      "description": "Optional roadmap phase identifier (e.g., Phase 04 - Authentication)."
+    },
+    "verification_method": {
+      "type": "string",
+      "description": "Optional verification approach.",
+      "enum": [
+        "Unit Test",
+        "Integration Test",
+        "Security Test",
+        "Contract Test",
+        "Performance Test",
+        "Accessibility Audit",
+        "Static Validation",
+        "Manual Review"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "description": "Optional responsible role or maintainer."
+    },
+    "source_reference": {
+      "type": "string",
+      "description": "Optional relative repository path or standard reference."
+    }
+  }
+}

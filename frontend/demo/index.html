@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MSU DI — Digital Infrastructure | Concept 05: Heritage Meets Technology</title>
+  <style>
+    :root {
+      --burgundy: #5C1628;
+      --burgundy-deep: #410E1B;
+      --burgundy-mid: #7A2239;
+      --burgundy-soft: rgba(92, 22, 40, 0.08);
+      --ivory: #FAF7F2;
+      --ivory-alt: #F2EBE0;
+      --surface: #FFFFFF;
+      --surface-elevated: #FFFDF9;
+      --charcoal: #1E1B1C;
+      --charcoal-muted: #564E50;
+      --gold: #B8924A;
+      --gold-bright: #D4AF6A;
+      --gold-soft: rgba(184, 146, 74, 0.14);
+      --border: #E5DCCD;
+      --border-strong: #D5C7B2;
+      --success: #236B4E;
+      --success-bg: #E8F5EF;
+      --warn: #9A6414;
+      --warn-bg: #FDF4E3;
+      --danger: #9B2335;
+      --danger-bg: #FCECEE;
+      --info: #28567A;
+      --info-bg: #EAF2F8;
+      --shadow-sm: 0 2px 8px rgba(30, 27, 28, 0.05);
+      --shadow-md: 0 10px 28px rgba(30, 27, 28, 0.08);
+      --shadow-lg: 0 18px 44px rgba(30, 27, 28, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --header-h: 68px;
+    }
+
+    [data-theme="dark"] {
+      --burgundy: #9E3350;
+      --burgundy-deep: #2A0D15;
+      --burgundy-mid: #B94464;
+      --burgundy-soft: rgba(158, 51, 80, 0.18);
+      --ivory: #141112;
+      --ivory-alt: #1C181A;
+      --surface: #1E1A1C;
+      --surface-elevated: #262124;
+      --charcoal: #F6F0E6;
+      --charcoal-muted: #B9AFA3;
+      --gold: #D4AF6A;
+      --gold-bright: #E5C787;
+      --gold-soft: rgba(212, 175, 106, 0.16);
+      --border: #322B2E;
+      --border-strong: #463C40;
+      --success: #58C496;
+      --success-bg: rgba(88, 196, 150, 0.14);
+      --warn: #E8B45A;
+      --warn-bg: rgba(232, 180, 90, 0.14);
+      --danger: #F07385;
+      --danger-bg: rgba(240, 115, 133, 0.14);
+      --info: #78B4E2;
+      --info-bg: rgba(120, 180, 226, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--ivory);
+      color: var(--charcoal);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Prototype Banner */
+    .proto-ribbon {
+      background: #1E1B1C;
+      color: #EFE7DA;
+      font-size: 0.78rem;
+      padding: 7px 16px;
+      border-bottom: 1px solid rgba(212, 175, 106, 0.35);
+    }
+    [data-theme="dark"] .proto-ribbon {
+      background: #0D0B0C;
+    }
+    .proto-ribbon-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .proto-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold-bright);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+    }
+    .proto-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      display: inline-block;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    [data-theme="dark"] .site-header {
+      background: rgba(20, 17, 18, 0.92);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      cursor: pointer;
+      text-align: left;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #5C1628, #3D0D1A);
+      border: 1.5px solid var(--gold);
+      color: #FAF7F2;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(92, 22, 40, 0.22);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--charcoal-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-btn:hover {
+      color: var(--charcoal);
+      background: var(--burgundy-soft);
+    }
+    .nav-btn.active {
+      color: #FAF7F2;
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--charcoal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--gold);
+      background: var(--ivory-alt);
+    }
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    /* Mobile Drawer */
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 20px 18px;
+    }
+    .mobile-nav.open {
+      display: block;
+    }
+    .mobile-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mobile-nav .nav-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Screen Container */
+    main {
+      min-height: calc(100vh - 220px);
+    }
+    .screen {
+      display: none;
+      animation: fadeUp 0.28s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--burgundy);
+      color: #FAF7F2;
+      box-shadow: 0 6px 18px rgba(92, 22, 40, 0.22);
+    }
+    .btn-primary:hover {
+      background: var(--burgundy-mid);
+      transform: translateY(-1px);
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #1A1415;
+    }
+    .btn-gold:hover {
+      background: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border-strong);
+      color: var(--charcoal);
+    }
+    .btn-outline:hover {
+      border-color: var(--burgundy);
+      color: var(--burgundy);
+      background: var(--burgundy-soft);
+    }
+    .btn-ghost-light {
+      background: rgba(250, 247, 242, 0.1);
+      border-color: rgba(212, 175, 106, 0.45);
+      color: #FAF7F2;
+    }
+    .btn-ghost-light:hover {
+      background: rgba(250, 247, 242, 0.18);
+    }
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(184, 146, 74, 0.35); }
+    .badge-burgundy { background: var(--burgundy-soft); color: var(--burgundy); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-mono { font-family: var(--font-mono); font-size: 0.7rem; }
+
+    /* Cards & Layout Utilities */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .section {
+      padding: 44px 0;
+    }
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .section-title {
+      font-size: clamp(1.5rem, 2.5vw, 2.05rem);
+      color: var(--charcoal);
+      line-height: 1.2;
+    }
+    .section-desc {
+      color: var(--charcoal-muted);
+      font-size: 0.94rem;
+      margin-top: 6px;
+      max-width: 660px;
+    }
+
+    /* SCREEN 01 — LANDING HERO */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #2A0B14 0%, #5C1628 52%, #3B101D 100%);
+      color: #FAF7F2;
+      padding: 58px 0 64px;
+      overflow: hidden;
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(212, 175, 106, 0.14);
+      border: 1px solid rgba(212, 175, 106, 0.4);
+      color: #E7C98A;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      line-height: 1.1;
+      color: #FFFBF4;
+      margin-bottom: 14px;
+    }
+    .hero-tagline {
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #E5C787;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .hero-copy {
+      color: rgba(250, 247, 242, 0.86);
+      font-size: 1rem;
+      max-width: 580px;
+      margin-bottom: 26px;
+    }
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .hero-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(212, 175, 106, 0.28);
+    }
+    .hero-stat-val {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #FFFBF4;
+    }
+    .hero-stat-lbl {
+      font-size: 0.74rem;
+      color: rgba(250, 247, 242, 0.74);
+    }
+
+    .hero-visual-card {
+      background: rgba(20, 14, 16, 0.45);
+      border: 1px solid rgba(212, 175, 106, 0.38);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.32);
+    }
+    .hero-visual-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Ecosystem Interactive Diagram */
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .eco-layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--burgundy);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .eco-layer:nth-child(2) { border-top-color: var(--gold); }
+    .eco-layer:nth-child(3) { border-top-color: var(--charcoal); }
+    .eco-layer:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--gold);
+    }
+    .eco-step {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .eco-layer h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+    .eco-layer p {
+      font-size: 0.87rem;
+      color: var(--charcoal-muted);
+      margin-bottom: 14px;
+    }
+    .eco-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .dash-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 18px; }
+
+    /* SCREEN 02 — PORTALS */
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .portal-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--burgundy), var(--gold));
+    }
+    .portal-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: var(--shadow-md);
+    }
+    .portal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--burgundy-soft);
+      color: var(--burgundy);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border: 1px solid rgba(184, 146, 74, 0.3);
+    }
+    .portal-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+    .portal-card p {
+      font-size: 0.9rem;
+      color: var(--charcoal-muted);
+      margin-bottom: 14px;
+    }
+    .portal-modules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .portal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Dashboard Shared */
+    .dash-banner {
+      background: linear-gradient(135deg, #2D0C16 0%, #5C1628 100%);
+      color: #FAF7F2;
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(212, 175, 106, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .profile-cluster {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .avatar-monogram {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(212, 175, 106, 0.2);
+      border: 1.5px solid var(--gold-bright);
+      color: #FFFBF4;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .dash-banner h2 {
+      font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+      color: #FFFBF4;
+    }
+    .dash-meta {
+      font-size: 0.84rem;
+      color: rgba(250, 247, 242, 0.82);
+      margin-top: 3px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--charcoal-muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin: 6px 0 4px;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--charcoal-muted);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .card-head h3 {
+      font-size: 1.12rem;
+    }
+
+    /* Progress Bars */
+    .bar-row {
+      margin-bottom: 12px;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ivory-alt);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--burgundy), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    /* Lists & Tables */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .list-row {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .list-row-main {
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+    .list-row-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--charcoal);
+    }
+    .list-row-sub {
+      font-size: 0.78rem;
+      color: var(--charcoal-muted);
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--ivory-alt);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--charcoal-muted);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Attendance Toggle Pills */
+    .att-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .att-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--charcoal-muted);
+      transition: all 0.15s ease;
+    }
+    .att-btn.active-present { background: var(--success); color: #FFFFFF; }
+    .att-btn.active-absent { background: var(--danger); color: #FFFFFF; }
+    .att-btn.active-late { background: var(--warn); color: #FFFFFF; }
+
+    /* SCREEN 06 — MODULES */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .search-input {
+      flex: 1 1 240px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--ivory);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--burgundy);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--charcoal-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-pill:hover { border-color: var(--gold); color: var(--charcoal); }
+    .filter-pill.active {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #FAF7F2;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .module-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .module-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .module-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--burgundy-soft);
+      color: var(--burgundy);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      border: 1px solid rgba(184, 146, 74, 0.25);
+    }
+    .module-card h4 {
+      font-size: 1.02rem;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+    .module-card p {
+      font-size: 0.83rem;
+      color: var(--charcoal-muted);
+    }
+
+    /* SUB-AI-01 Dedicated Supporting Subsystem Card */
+    .sub-ai-panel {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #1E191B 0%, #34111D 100%);
+      color: #FAF7F2;
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      border: 1.5px solid var(--gold);
+      box-shadow: var(--shadow-md);
+    }
+    .sub-ai-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 22px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    .ai-sandbox {
+      background: rgba(250, 247, 242, 0.07);
+      border: 1px solid rgba(212, 175, 106, 0.35);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .ai-response-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(15, 12, 13, 0.55);
+      border-left: 3px solid var(--gold-bright);
+      font-size: 0.86rem;
+      color: #F4EDE2;
+      line-height: 1.55;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 12, 13, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--charcoal);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--ivory);
+      font-size: 0.9rem;
+    }
+
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      background: #1E1B1C;
+      color: #FAF7F2;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 0.84rem;
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp 0.2s ease;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #181415;
+      color: #DED5C8;
+      border-top: 2px solid var(--gold);
+      padding: 36px 0 28px;
+      margin-top: 48px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .footer-disclaimer {
+      font-size: 0.82rem;
+      color: #BDB2A4;
+      line-height: 1.6;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(250, 247, 242, 0.05);
+      border: 1px solid rgba(212, 175, 106, 0.25);
+    }
+    .footer-bottom {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(250, 247, 242, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: #9F9589;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .hero-grid, .dash-split, .sub-ai-grid, .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .eco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2, .grid-3, .eco-grid { grid-template-columns: 1fr; }
+      .hero { padding: 38px 0 44px; }
+      .hero-meta-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .hero-meta-strip { grid-template-columns: 1fr; }
+      .container { padding: 0 14px; }
+      .dash-banner { padding: 18px; }
+      .toast-region { left: 14px; right: 14px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Prototype Notice Ribbon -->
+  <div class="proto-ribbon" role="region" aria-label="Prototype status notice">
+    <div class="proto-ribbon-inner">
+      <span class="proto-pill"><span class="proto-dot" aria-hidden="true"></span> Concept 05 · Heritage Meets Technology</span>
+      <span>Independent UI/UX Prototype by Divyesh Bambhaniya · All figures &amp; records are synthetic demonstration data</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" data-nav="landing" aria-label="MSU DI Home">
+        <span class="brand-mark" aria-hidden="true">M·DI</span>
+        <span class="brand-text">
+          <span class="brand-title">MSU DI</span>
+          <span class="brand-sub">Digital Infrastructure</span>
+        </span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button type="button" class="nav-btn active" data-nav="landing">Home</button>
+        <button type="button" class="nav-btn" data-nav="portals">Portals</button>
+        <button type="button" class="nav-btn" data-nav="student">Student</button>
+        <button type="button" class="nav-btn" data-nav="faculty">Faculty</button>
+        <button type="button" class="nav-btn" data-nav="admin">Admin</button>
+        <button type="button" class="nav-btn" data-nav="modules">Modules (20+1)</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle Light or Dark mode">
+          <span id="themeIcon" aria-hidden="true">☾</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button type="button" id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation menu">
+          ☰ Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNav" class="mobile-nav" aria-label="Mobile navigation">
+      <div class="mobile-nav-grid">
+        <button type="button" class="nav-btn active" data-nav="landing">01 · Home</button>
+        <button type="button" class="nav-btn" data-nav="portals">02 · Portals</button>
+        <button type="button" class="nav-btn" data-nav="student">03 · Student</button>
+        <button type="button" class="nav-btn" data-nav="faculty">04 · Faculty</button>
+        <button type="button" class="nav-btn" data-nav="admin">05 · Admin</button>
+        <button type="button" class="nav-btn" data-nav="modules">06 · Modules</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================================================================== -->
+    <!-- SCREEN 01 — LANDING PAGE -->
+    <!-- ================================================================== -->
+    <section id="screen-landing" class="screen active" aria-labelledby="landing-h1">
+      <div class="hero">
+        <!-- Subtle Heritage Arch & Geometric Lattice Pattern (Non-Official) -->
+        <svg class="hero-pattern" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="archLattice" width="120" height="120" patternUnits="userSpaceOnUse">
+              <path d="M0 120 V60 Q60 0 120 60 V120" fill="none" stroke="#D4AF6A" stroke-width="1"/>
+              <circle cx="60" cy="48" r="10" fill="none" stroke="#D4AF6A" stroke-width="0.8"/>
+              <path d="M0 0 L120 120 M120 0 L0 120" stroke="#D4AF6A" stroke-width="0.4" opacity="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="1200" height="500" fill="url(#archLattice)"/>
+        </svg>
+
+        <div class="container hero-grid">
+          <div>
+            <div class="hero-kicker">Temporary Text Identity · Independent Research Prototype</div>
+            <div class="hero-tagline">ONE UNIVERSITY. ONE DIGITAL INFRASTRUCTURE.</div>
+            <h1 id="landing-h1">Heritage Meets Modern University Architecture</h1>
+            <p class="hero-copy">
+              A unified visual demonstration of <strong>MSU DI — Digital Infrastructure</strong>, conceived in the institutional context of The Maharaja Sayajirao University of Baroda. Explore four role-based portals, twenty canonical digital modules, and a supporting read-only AI/RAG subsystem in a single responsive experience.
+            </p>
+            <div class="hero-ctas">
+              <button type="button" class="btn btn-gold" data-nav="portals">Explore Platform →</button>
+              <button type="button" class="btn btn-ghost-light" data-nav="modules">Browse 20 Modules + SUB-AI-01</button>
+            </div>
+            <div class="hero-meta-strip">
+              <div>
+                <div class="hero-stat-val">20 + 1</div>
+                <div class="hero-stat-lbl">Canonical Modules + SUB-AI-01</div>
+              </div>
+              <div>
+                <div class="hero-stat-val">4 Portals</div>
+                <div class="hero-stat-lbl">Student, Faculty, Admin, Research</div>
+              </div>
+              <div>
+                <div class="hero-stat-val">100% Static</div>
+                <div class="hero-stat-lbl">Zero-Backend UI/UX Showcase</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual-card" aria-label="Heritage meets technology geometric illustration">
+            <svg viewBox="0 0 460 340" role="img" aria-label="Architectural arch framing a connected digital university network">
+              <defs>
+                <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#E8CA8C"/>
+                  <stop offset="100%" stop-color="#B8924A"/>
+                </linearGradient>
+                <linearGradient id="domeFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(212,175,106,0.28)"/>
+                  <stop offset="100%" stop-color="rgba(92,22,40,0.08)"/>
+                </linearGradient>
+              </defs>
+              <!-- Outer heritage arch frame -->
+              <path d="M40 310 V155 Q40 55 230 30 Q420 55 420 155 V310 Z" fill="url(#domeFill)" stroke="url(#goldLine)" stroke-width="1.6"/>
+              <path d="M68 310 V165 Q68 82 230 58 Q392 82 392 165 V310" fill="none" stroke="rgba(232,202,140,0.45)" stroke-width="1" stroke-dasharray="4 4"/>
+              <!-- Geometric dome finial -->
+              <circle cx="230" cy="24" r="6" fill="#E8CA8C"/>
+              <line x1="230" y1="10" x2="230" y2="30" stroke="#E8CA8C" stroke-width="1.5"/>
+              <!-- Digital network nodes inside arch -->
+              <g stroke="rgba(232,202,140,0.55)" stroke-width="1.2">
+                <line x1="230" y1="145" x2="128" y2="195"/>
+                <line x1="230" y1="145" x2="332" y2="195"/>
+                <line x1="230" y1="145" x2="145" y2="265"/>
+                <line x1="230" y1="145" x2="315" y2="265"/>
+                <line x1="128" y1="195" x2="332" y2="195" stroke-dasharray="3 3"/>
+              </g>
+              <!-- Central Core Node -->
+              <circle cx="230" cy="142" r="40" fill="#5C1628" stroke="#E8CA8C" stroke-width="2"/>
+              <text x="230" y="139" text-anchor="middle" fill="#FFFBF4" font-family="Georgia, serif" font-size="13" font-weight="700">MSU DI</text>
+              <text x="230" y="153" text-anchor="middle" fill="#E8CA8C" font-family="sans-serif" font-size="7.4" letter-spacing="0.8">CORE FABRIC</text>
+              <!-- Satellite Nodes -->
+              <g font-family="sans-serif" font-size="9.5" fill="#FAF7F2" text-anchor="middle">
+                <rect x="82" y="180" width="92" height="30" rx="8" fill="#1E1618" stroke="#D4AF6A"/>
+                <text x="128" y="199">Student Portal</text>
+                <rect x="286" y="180" width="92" height="30" rx="8" fill="#1E1618" stroke="#D4AF6A"/>
+                <text x="332" y="199">Faculty Portal</text>
+                <rect x="92" y="250" width="106" height="30" rx="8" fill="#1E1618" stroke="#D4AF6A"/>
+                <text x="145" y="269">Admin &amp; Audit</text>
+                <rect x="262" y="250" width="106" height="30" rx="8" fill="#1E1618" stroke="#D4AF6A"/>
+                <text x="315" y="269">SUB-AI-01 RAG</text>
+              </g>
+              <text x="230" y="328" text-anchor="middle" fill="rgba(250,247,242,0.68)" font-family="sans-serif" font-size="9">
+                Conceptual Architecture Illustration · Temporary Text-Based Identity
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Digital University Ecosystem Section -->
+      <div class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Digital University Ecosystem</span>
+              <h2 class="section-title">Three-Tier Institutional Experience</h2>
+              <p class="section-desc">Select any architectural layer below to jump directly into its interactive demonstration screen.</p>
+            </div>
+            <span class="badge badge-gold">Concept 05 · Interactive Preview</span>
+          </div>
+
+          <div class="eco-grid">
+            <div class="eco-layer" data-nav="portals" role="button" tabindex="0">
+              <div class="eco-step">LAYER 01 · EXPERIENCE</div>
+              <h3>Unified Role Portals</h3>
+              <p>Tailored workspaces for Students, Faculty, Administration, and Research &amp; Innovation with instant demo persona switching.</p>
+              <div class="eco-tags">
+                <span class="badge badge-burgundy">Student</span>
+                <span class="badge badge-burgundy">Faculty</span>
+                <span class="badge badge-burgundy">Admin</span>
+                <span class="badge badge-burgundy">Research</span>
+              </div>
+            </div>
+
+            <div class="eco-layer" data-nav="modules" role="button" tabindex="0">
+              <div class="eco-step">LAYER 02 · DOMAIN MODULES</div>
+              <h3>20 Canonical Modules</h3>
+              <p>From IAM (MOD-01) and Admissions (MOD-02) to Privacy-Preserving Analytics (MOD-18) and Audit Security (MOD-19).</p>
+              <div class="eco-tags">
+                <span class="badge badge-gold">MOD-01 to MOD-20</span>
+                <span class="badge badge-info">Searchable Registry</span>
+              </div>
+            </div>
+
+            <div class="eco-layer" data-nav="modules" data-focus-ai="true" role="button" tabindex="0">
+              <div class="eco-step">LAYER 03 · SUPPORTING AI</div>
+              <h3>SUB-AI-01 Read-Only RAG</h3>
+              <p>Explicitly architected as a supporting read-only subsystem—never MOD-21—for grounded policy lookup without mutating core records.</p>
+              <div class="eco-tags">
+                <span class="badge badge-success">Read-Only</span>
+                <span class="badge badge-gold">Not MOD-21</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Highlighted Modules Preview -->
+      <div class="section" style="padding-top: 8px;">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Platform Capabilities</span>
+              <h2 class="section-title">Featured Infrastructure Modules</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-nav="modules">View All 20 Modules →</button>
+          </div>
+          <div id="landingFeaturedModules" class="grid-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 02 — PORTAL SELECTION -->
+    <!-- ================================================================== -->
+    <section id="screen-portals" class="screen" aria-labelledby="portals-h1">
+      <div class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Screen 02 · Unified Access Gateway</span>
+              <h1 id="portals-h1" class="section-title">Select a Demonstration Portal</h1>
+              <p class="section-desc">
+                Choose any institutional persona below to enter its interactive UI preview immediately. No real login, password, or institutional credential is requested or processed.
+              </p>
+            </div>
+            <span class="badge badge-warn">Demo Mode · No Real Auth</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- Student Portal -->
+            <article class="portal-card">
+              <div>
+                <div class="portal-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+                </div>
+                <h3>Student Portal</h3>
+                <p>Track semester credits, course attendance, examination schedules, fee &amp; scholarship status, library loans, helpdesk tickets, and campus events.</p>
+                <div class="portal-modules">
+                  <span class="badge badge-mono badge-burgundy">MOD-03 Academic</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-06 Attendance</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-11 Library</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-12 Helpdesk</span>
+                </div>
+              </div>
+              <div class="portal-footer">
+                <span class="list-row-sub">Demo Persona: <strong>Aarav Mehta</strong></span>
+                <button type="button" class="btn btn-primary btn-sm" data-portal-enter="student">Enter Student Demo →</button>
+              </div>
+            </article>
+
+            <!-- Faculty Portal -->
+            <article class="portal-card">
+              <div>
+                <div class="portal-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <h3>Faculty Portal</h3>
+                <p>Manage assigned cohorts, mark live attendance rosters with automatic percentage recalculation, review department notices, and track research outputs.</p>
+                <div class="portal-modules">
+                  <span class="badge badge-mono badge-burgundy">MOD-06 Attendance</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-07 Faculty</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-15 Research</span>
+                </div>
+              </div>
+              <div class="portal-footer">
+                <span class="list-row-sub">Demo Persona: <strong>Dr. Meera Deshmukh</strong></span>
+                <button type="button" class="btn btn-primary btn-sm" data-portal-enter="faculty">Enter Faculty Demo →</button>
+              </div>
+            </article>
+
+            <!-- Administration Portal -->
+            <article class="portal-card">
+              <div>
+                <div class="portal-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                </div>
+                <h3>Administration Portal</h3>
+                <p>Oversee faculty departments, examination readiness, student welfare programs, k&ge;5 privacy-preserving analytics, and MOD-19 security &amp; audit logs.</p>
+                <div class="portal-modules">
+                  <span class="badge badge-mono badge-burgundy">MOD-08 Org</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-17 Governance</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-18 Analytics</span>
+                  <span class="badge badge-mono badge-burgundy">MOD-19 Audit</span>
+                </div>
+              </div>
+              <div class="portal-footer">
+                <span class="list-row-sub">Demo Persona: <strong>Registrar Office (Demo)</strong></span>
+                <button type="button" class="btn btn-primary btn-sm" data-portal-enter="admin">Enter Admin Demo →</button>
+              </div>
+            </article>
+
+            <!-- Research & Innovation Portal -->
+            <article class="portal-card">
+              <div>
+                <div class="portal-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+                </div>
+                <h3>Research &amp; Innovation</h3>
+                <p>Explore grant tracking (MOD-15), digital library repositories (MOD-11), privacy-safe analytics (MOD-18), and the supporting SUB-AI-01 read-only RAG assistant.</p>
+                <div class="portal-modules">
+                  <span class="badge badge-mono badge-gold">MOD-15 Research</span>
+                  <span class="badge badge-mono badge-gold">MOD-11 Library</span>
+                  <span class="badge badge-mono badge-gold">SUB-AI-01 RAG</span>
+                </div>
+              </div>
+              <div class="portal-footer">
+                <span class="list-row-sub">Opens Modules + SUB-AI-01 Focus</span>
+                <button type="button" class="btn btn-gold btn-sm" data-portal-enter="research">Explore Research Hub →</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 03 — STUDENT DASHBOARD -->
+    <!-- ================================================================== -->
+    <section id="screen-student" class="screen" aria-labelledby="student-h1">
+      <div class="section">
+        <div class="container">
+          <div class="dash-banner">
+            <div class="profile-cluster">
+              <div class="avatar-monogram" aria-hidden="true">AM</div>
+              <div>
+                <span class="badge badge-gold" style="margin-bottom: 6px;">Student Portal · Synthetic Demo Profile</span>
+                <h1 id="student-h1" style="font-size: 1.55rem; color: #FFFBF4;">Aarav Mehta</h1>
+                <div class="dash-meta">ID: STU-DEMO-2026-0418 · B.Sc. (Hons.) Computer Science · Semester IV · aarav.mehta@msudi.example</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-gold btn-sm" id="openTicketModalBtn">+ Raise Demo Ticket</button>
+              <button type="button" class="btn btn-ghost-light btn-sm" data-nav="portals">Switch Portal</button>
+            </div>
+          </div>
+
+          <!-- KPI Row -->
+          <div class="grid-4" style="margin-bottom: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Academic Standing</div>
+              <div class="kpi-val">8.64 CGPA</div>
+              <div class="kpi-sub">76 / 120 Credits · Synthetic</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Overall Attendance</div>
+              <div class="kpi-val">89.2%</div>
+              <div class="kpi-sub"><span class="badge badge-success">Above 75% Policy</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Fee Status (MOD-05)</div>
+              <div class="kpi-val">Cleared</div>
+              <div class="kpi-sub">Demo Ref: FEE-DEMO-0418</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Scholarship (MOD-09)</div>
+              <div class="kpi-val">Active</div>
+              <div class="kpi-sub">Merit Aid · Demo Verification</div>
+            </div>
+          </div>
+
+          <div class="dash-split" style="margin-bottom: 20px;">
+            <!-- Left Column -->
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <!-- Attendance Breakdown -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Course Attendance Overview (MOD-06)</h3>
+                  <span class="badge badge-info">Semester IV · Synthetic</span>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>CS-401 · Operating Systems</span><strong>92%</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 92%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>CS-402 · Database Systems</span><strong>90%</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 90%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>CS-403 · Computer Networks</span><strong>86%</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 86%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>MA-405 · Discrete Mathematics</span><strong>88%</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 88%;"></div></div>
+                </div>
+              </div>
+
+              <!-- Examination Overview -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Examination Schedule (MOD-04)</h3>
+                  <button type="button" class="btn btn-outline btn-sm" id="hallTicketBtn">Preview Demo Hall Ticket</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Course</th>
+                        <th>Assessment</th>
+                        <th>Demo Date</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>CS-401</strong> Operating Systems</td>
+                        <td>End-Semester Theory</td>
+                        <td>12 May 2027 · 10:00</td>
+                        <td><span class="badge badge-success">Eligible</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>CS-402</strong> Database Systems</td>
+                        <td>End-Semester Theory</td>
+                        <td>15 May 2027 · 10:00</td>
+                        <td><span class="badge badge-success">Eligible</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>CS-403</strong> Computer Networks</td>
+                        <td>Lab Practical</td>
+                        <td>19 May 2027 · 14:00</td>
+                        <td><span class="badge badge-info">Scheduled</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Help Desk Interactive -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Institutional Help Desk (MOD-12)</h3>
+                  <span class="badge badge-burgundy" id="ticketCountBadge">2 Tickets</span>
+                </div>
+                <div id="studentTicketList" class="item-list"></div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <!-- Notifications -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Notifications (MOD-13)</h3>
+                  <button type="button" class="btn btn-outline btn-sm" id="markReadBtn">Mark All Read</button>
+                </div>
+                <div id="studentNotifList" class="item-list"></div>
+              </div>
+
+              <!-- Library Overview -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Library Overview (MOD-11)</h3>
+                  <span class="badge badge-gold">2 Active Loans</span>
+                </div>
+                <div id="studentLibraryList" class="item-list"></div>
+              </div>
+
+              <!-- Upcoming Events Interactive -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Upcoming Campus Events (MOD-14)</h3>
+                  <span class="badge badge-info" id="rsvpCountBadge">1 RSVP</span>
+                </div>
+                <div id="studentEventList" class="item-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 04 — FACULTY DASHBOARD -->
+    <!-- ================================================================== -->
+    <section id="screen-faculty" class="screen" aria-labelledby="faculty-h1">
+      <div class="section">
+        <div class="container">
+          <div class="dash-banner">
+            <div class="profile-cluster">
+              <div class="avatar-monogram" aria-hidden="true">MD</div>
+              <div>
+                <span class="badge badge-gold" style="margin-bottom: 6px;">Faculty Portal · Synthetic Demo Profile</span>
+                <h1 id="faculty-h1" style="font-size: 1.55rem; color: #FFFBF4;">Dr. Meera Deshmukh</h1>
+                <div class="dash-meta">ID: FAC-DEMO-0109 · Associate Professor, Dept. of Computer Applications · meera.deshmukh@msudi.example</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost-light btn-sm" data-nav="portals">Switch Portal</button>
+          </div>
+
+          <div class="grid-4" style="margin-bottom: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Assigned Courses</div>
+              <div class="kpi-val">3 Courses</div>
+              <div class="kpi-sub">UG &amp; PG Semesters · Synthetic</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cohort Enrolled</div>
+              <div class="kpi-val">64 Students</div>
+              <div class="kpi-sub">Avg Attendance 88.4% (Demo)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Research Grants</div>
+              <div class="kpi-val">2 Active</div>
+              <div class="kpi-sub">MOD-15 Synthetic Portfolio</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Department Status</div>
+              <div class="kpi-val">On Track</div>
+              <div class="kpi-sub">Syllabus Completion 82%</div>
+            </div>
+          </div>
+
+          <div class="dash-split">
+            <!-- Interactive Attendance Roster -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Interactive Attendance Management (MOD-06)</h3>
+                  <p class="list-row-sub">Toggle Present, Late, or Absent to preview live session recalculation.</p>
+                </div>
+                <select id="facultyCourseSelect" class="form-control" style="width: auto; min-width: 190px;" aria-label="Select course for attendance">
+                  <option value="CS-402">CS-402 · Database Systems</option>
+                  <option value="CS-504">CS-504 · Distributed Systems</option>
+                </select>
+              </div>
+
+              <div class="list-row" style="margin-bottom: 14px; background: var(--burgundy-soft); border-color: rgba(184, 146, 74, 0.35);">
+                <div>
+                  <div class="list-row-title" id="attSummaryText">Session Attendance: 5 / 6 Present (83.3%)</div>
+                  <div class="list-row-sub">Synthetic roster preview · Local in-memory state only</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="saveAttendanceBtn">Save Demo Session</button>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student (Synthetic)</th>
+                      <th>Roll ID</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="facultyRosterBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right Column: Research & Notifications -->
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="card">
+                <div class="card-head">
+                  <h3>Research Activities (MOD-15)</h3>
+                  <span class="badge badge-gold">Synthetic</span>
+                </div>
+                <div class="item-list">
+                  <div class="list-row">
+                    <div class="list-row-main">
+                      <div class="list-row-title">Privacy-Preserving Campus Analytics Framework</div>
+                      <div class="list-row-sub">Principal Investigator · Milestone 2 Review · Demo Grant #RG-2026-14</div>
+                    </div>
+                    <span class="badge badge-success">Active</span>
+                  </div>
+                  <div class="list-row">
+                    <div class="list-row-main">
+                      <div class="list-row-title">Multilingual Academic Retrieval Benchmarks</div>
+                      <div class="list-row-sub">Co-Investigator · Working Paper Draft · SUB-AI-01 Study</div>
+                    </div>
+                    <span class="badge badge-info">In Review</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>Department &amp; Faculty Notices</h3>
+                  <span class="badge badge-burgundy">MOD-07 / MOD-13</span>
+                </div>
+                <div class="item-list">
+                  <div class="list-row">
+                    <div class="list-row-main">
+                      <div class="list-row-title">Internal Assessment Marks Window</div>
+                      <div class="list-row-sub">Submission portal preview opens 04 May 2027 (Synthetic schedule)</div>
+                    </div>
+                  </div>
+                  <div class="list-row">
+                    <div class="list-row-main">
+                      <div class="list-row-title">Board of Studies Curriculum Review</div>
+                      <div class="list-row-sub">Dept. of Computer Applications · Draft agenda shared</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 05 — ADMINISTRATION DASHBOARD -->
+    <!-- ================================================================== -->
+    <section id="screen-admin" class="screen" aria-labelledby="admin-h1">
+      <div class="section">
+        <div class="container">
+          <div class="dash-banner">
+            <div class="profile-cluster">
+              <div class="avatar-monogram" aria-hidden="true">AD</div>
+              <div>
+                <span class="badge badge-gold" style="margin-bottom: 6px;">Administration Portal · Synthetic Prototype Data Only</span>
+                <h1 id="admin-h1" style="font-size: 1.55rem; color: #FFFBF4;">Institutional Governance &amp; Operations</h1>
+                <div class="dash-meta">Illustrative prototype metrics only — not official statistics of The Maharaja Sayajirao University of Baroda.</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost-light btn-sm" data-nav="portals">Switch Portal</button>
+          </div>
+
+          <div class="grid-4" style="margin-bottom: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Demo Faculties Active</div>
+              <div class="kpi-val">4 Units</div>
+              <div class="kpi-sub">MOD-08 Org Hierarchy (Synthetic)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Exam Readiness</div>
+              <div class="kpi-val">96.4%</div>
+              <div class="kpi-sub">MOD-04 Synthetic Rollout Index</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Welfare Disbursement</div>
+              <div class="kpi-val">91.8%</div>
+              <div class="kpi-sub">MOD-09 Synthetic Cohort Progress</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Audit Chain Integrity</div>
+              <div class="kpi-val">Verified</div>
+              <div class="kpi-sub">MOD-19 Hash-Chained Demo Log</div>
+            </div>
+          </div>
+
+          <!-- Department Cards -->
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-head">
+              <div>
+                <h3>Departmental Overview (MOD-08)</h3>
+                <p class="list-row-sub">Synthetic demonstration cards representing multi-faculty coordination.</p>
+              </div>
+              <span class="badge badge-warn">Illustrative Figures</span>
+            </div>
+            <div class="grid-4">
+              <div class="list-row" style="flex-direction: column; align-items: flex-start;">
+                <span class="badge badge-burgundy">Unit 01</span>
+                <div class="list-row-title">Faculty of Science (Demo)</div>
+                <div class="list-row-sub">Attendance Avg: 88% · 12 Demo Labs</div>
+              </div>
+              <div class="list-row" style="flex-direction: column; align-items: flex-start;">
+                <span class="badge badge-burgundy">Unit 02</span>
+                <div class="list-row-title">Technology &amp; Engg. (Demo)</div>
+                <div class="list-row-sub">Attendance Avg: 91% · 9 Demo Labs</div>
+              </div>
+              <div class="list-row" style="flex-direction: column; align-items: flex-start;">
+                <span class="badge badge-burgundy">Unit 03</span>
+                <div class="list-row-title">Faculty of Commerce (Demo)</div>
+                <div class="list-row-sub">Attendance Avg: 84% · Exam Ready</div>
+              </div>
+              <div class="list-row" style="flex-direction: column; align-items: flex-start;">
+                <span class="badge badge-burgundy">Unit 04</span>
+                <div class="list-row-title">Faculty of Arts (Demo)</div>
+                <div class="list-row-sub">Attendance Avg: 86% · Welfare Active</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-split">
+            <!-- Privacy-Preserving Analytics -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Privacy-Preserving Analytics (MOD-18)</h3>
+                  <p class="list-row-sub">Aggregated synthetic indicators with small-cell suppression enforced.</p>
+                </div>
+                <span class="badge badge-success">k &ge; 5 Enforced</span>
+              </div>
+
+              <div class="pill-row" style="margin-bottom: 16px;" id="analyticsCohortPills">
+                <button type="button" class="filter-pill active" data-cohort="all">All Synthetic Cohorts</button>
+                <button type="button" class="filter-pill" data-cohort="ug">Undergraduate (Demo)</button>
+                <button type="button" class="filter-pill" data-cohort="pg">Postgraduate (Demo)</button>
+              </div>
+
+              <div id="analyticsBars"></div>
+            </div>
+
+            <!-- Security & Audit Overview -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Audit &amp; Security Log (MOD-19)</h3>
+                  <p class="list-row-sub">Synthetic append-only governance event preview.</p>
+                </div>
+                <div class="pill-row" id="auditFilterPills">
+                  <button type="button" class="filter-pill active" data-audit="all">All</button>
+                  <button type="button" class="filter-pill" data-audit="Info">Info</button>
+                  <button type="button" class="filter-pill" data-audit="Watch">Watch</button>
+                </div>
+              </div>
+              <div id="adminAuditList" class="item-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SCREEN 06 — DIGITAL MODULES (20 + SUB-AI-01) -->
+    <!-- ================================================================== -->
+    <section id="screen-modules" class="screen" aria-labelledby="modules-h1">
+      <div class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">Screen 06 · Canonical Registry</span>
+              <h1 id="modules-h1" class="section-title">20 Digital Infrastructure Modules</h1>
+              <p class="section-desc">
+                Complete canonical module catalog aligned to the MSU DI architecture (MOD-01 through MOD-20), plus the supporting read-only AI/RAG subsystem (SUB-AI-01) shown separately below.
+              </p>
+            </div>
+            <span class="badge badge-gold" id="moduleCountBadge">Showing 20 of 20 Modules</span>
+          </div>
+
+          <!-- Search & Category Filters -->
+          <div class="filter-bar">
+            <input type="search" id="moduleSearch" class="search-input" placeholder="Search by code (e.g. MOD-06), name, or capability..." aria-label="Search digital modules">
+            <div class="pill-row" id="moduleCategoryPills">
+              <button type="button" class="filter-pill active" data-cat="All">All (20)</button>
+              <button type="button" class="filter-pill" data-cat="Academic">Academic</button>
+              <button type="button" class="filter-pill" data-cat="Student Life">Student Life</button>
+              <button type="button" class="filter-pill" data-cat="Governance & Finance">Governance &amp; Finance</button>
+              <button type="button" class="filter-pill" data-cat="Research & Platform">Research &amp; Platform</button>
+            </div>
+          </div>
+
+          <!-- 20 Module Cards Grid -->
+          <div id="modulesGrid" class="grid-3"></div>
+
+          <!-- Separate Supporting Subsystem: SUB-AI-01 -->
+          <div id="subAiSection" class="sub-ai-panel" aria-labelledby="sub-ai-h2">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div>
+                <span class="badge badge-gold badge-mono">SUB-AI-01 · SUPPORTING SUBSYSTEM · NOT MOD-21</span>
+                <h2 id="sub-ai-h2" style="color: #FFFBF4; margin-top: 8px; font-size: 1.45rem;">Read-Only AI / RAG Knowledge Assistant</h2>
+              </div>
+              <span class="badge badge-success">Zero Write Access · Grounded Citations</span>
+            </div>
+
+            <div class="sub-ai-grid">
+              <div>
+                <p style="color: rgba(250, 247, 242, 0.85); font-size: 0.92rem; margin-bottom: 14px;">
+                  <strong>Architectural Boundary:</strong> SUB-AI-01 operates strictly outside the 20 canonical domain modules. It provides read-only semantic retrieval over approved institutional handbooks, academic calendars, and policy circulars—never modifying grades, fees, attendance, or identity records.
+                </p>
+                <div class="eco-tags">
+                  <span class="badge badge-gold">Read-Only Retrieval</span>
+                  <span class="badge badge-gold">No Core DB Mutations</span>
+                  <span class="badge badge-gold">Citation-First Output</span>
+                </div>
+              </div>
+
+              <div class="ai-sandbox">
+                <div style="font-size: 0.8rem; font-weight: 600; color: #E8CA8C; margin-bottom: 8px;">Interactive Synthetic RAG Preview (Local Simulation)</div>
+                <div class="pill-row" style="margin-bottom: 10px;">
+                  <button type="button" class="filter-pill" data-ai-prompt="attendance">Attendance Policy?</button>
+                  <button type="button" class="filter-pill" data-ai-prompt="scholarship">Scholarship Eligibility?</button>
+                  <button type="button" class="filter-pill" data-ai-prompt="privacy">How does k&ge;5 work?</button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="aiQueryInput" class="search-input" style="background: rgba(15,12,13,0.5); color: #FAF7F2; border-color: rgba(212,175,106,0.35);" placeholder="Ask a synthetic policy question..." aria-label="Ask SUB-AI-01 demo question">
+                  <button type="button" id="aiAskBtn" class="btn btn-gold btn-sm">Ask Demo</button>
+                </div>
+                <div id="aiResponseBox" class="ai-response-box">
+                  Select a sample question above or type a query to preview a simulated read-only SUB-AI-01 grounded answer.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Independent Prototype Disclaimer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <span class="brand-mark" aria-hidden="true">M·DI</span>
+            <div>
+              <div style="font-family: var(--font-serif); font-weight: 700; color: #FFFBF4;">MSU DI — Digital Infrastructure</div>
+              <div style="font-size: 0.72rem; letter-spacing: 0.1em; color: var(--gold-bright); text-transform: uppercase;">One University. One Digital Infrastructure.</div>
+            </div>
+          </div>
+          <p style="font-size: 0.84rem; color: #B9AFA3; max-width: 460px;">
+            Concept 05: Heritage Meets Technology. Designed as an isolated, zero-backend static UI/UX showcase suitable for static hosting evaluation.
+          </p>
+        </div>
+
+        <div class="footer-disclaimer">
+          <strong style="color: #FFFBF4;">Independent Research &amp; Prototype Disclaimer:</strong>
+          This demonstration is an independent research, planning, and UI/UX prototype created by <strong>Divyesh Bambhaniya</strong> in the institutional context of The Maharaja Sayajirao University of Baroda. It is <em>not</em> an official university portal, uses a temporary text-based identity rather than any official university emblem, and contains exclusively synthetic demonstration data with no real authentication, payments, or live database operations.
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Developer &amp; Project Owner: Divyesh Bambhaniya</span>
+        <span>MSU DI · UI Demo v0.6.0 · Concept 05</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reusable Modal (Module Details / Helpdesk Ticket / Hall Ticket) -->
+  <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom: 12px;">
+        <h3 id="modalTitle">Details</h3>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+       * CANONICAL 20 MSU DI MODULES (Aligned with backend/msudi/db/registry.py)
+       * ==================================================================== */
+      const MODULES = [
+        { code: 'MOD-01', key: 'iam', name: 'Identity & Access Management', cat: 'Governance & Finance', icon: '🔐', status: 'Core Demo', desc: 'Unified role-based access governance, session lifecycle policies, and least-privilege institutional identities.' },
+        { code: 'MOD-02', key: 'admissions', name: 'Admissions & Enrollment', cat: 'Academic', icon: '📝', status: 'Core Demo', desc: 'Digital applicant intake, merit verification workflows, and semester enrollment onboarding.' },
+        { code: 'MOD-03', key: 'academic', name: 'Academic Structure & Programs', cat: 'Academic', icon: '🏛️', status: 'Core Demo', desc: 'Degree programs, credit frameworks, course catalogs, and faculty-to-subject mappings.' },
+        { code: 'MOD-04', key: 'exam', name: 'Examinations & Assessment', cat: 'Academic', icon: '📋', status: 'Core Demo', desc: 'Assessment timetables, hall ticket previews, gradebook moderation, and transcript readiness.' },
+        { code: 'MOD-05', key: 'finance', name: 'Finance, Fees & Billing', cat: 'Governance & Finance', icon: '💳', status: 'Demo Preview', desc: 'Semester fee ledgers, receipt tracking, and reconciliation visibility (no real payments in demo).' },
+        { code: 'MOD-06', key: 'attendance', name: 'Attendance & Academic Tracking', cat: 'Academic', icon: '✓', status: 'Interactive', desc: 'Course-level attendance logs, threshold alerts, and live faculty session roster recording.' },
+        { code: 'MOD-07', key: 'faculty', name: 'Faculty & HR Management', cat: 'Academic', icon: '👩‍🏫', status: 'Interactive', desc: 'Faculty profiles, teaching loads, departmental assignments, and academic service records.' },
+        { code: 'MOD-08', key: 'org', name: 'Organizational Hierarchy', cat: 'Governance & Finance', icon: '🗂️', status: 'Core Demo', desc: 'University faculties, departments, centers, and administrative reporting structures.' },
+        { code: 'MOD-09', key: 'welfare', name: 'Student Welfare & Scholarships', cat: 'Student Life', icon: '🎓', status: 'Core Demo', desc: 'Merit scholarships, financial aid tracking, grievance escalation, and student support services.' },
+        { code: 'MOD-10', key: 'campus', name: 'Campus Housing & Hostels', cat: 'Student Life', icon: '🏠', status: 'Demo Preview', desc: 'Hostel allotment transparency, room inventory status, and residential maintenance requests.' },
+        { code: 'MOD-11', key: 'library', name: 'Library & Knowledge Resources', cat: 'Research & Platform', icon: '📚', status: 'Interactive', desc: 'Digital catalog discovery, active book loans, renewal workflows, and institutional repositories.' },
+        { code: 'MOD-12', key: 'helpdesk', name: 'Institutional Helpdesk', cat: 'Student Life', icon: '🎧', status: 'Interactive', desc: 'Structured service desk ticketing with category routing, SLA visibility, and resolution logs.' },
+        { code: 'MOD-13', key: 'notifications', name: 'Notifications & Communications', cat: 'Student Life', icon: '🔔', status: 'Interactive', desc: 'Targeted academic circulars, exam alerts, and role-scoped institutional announcements.' },
+        { code: 'MOD-14', key: 'events', name: 'Campus Events & Activities', cat: 'Student Life', icon: '📅', status: 'Interactive', desc: 'Seminars, symposia, cultural calendars, and lightweight student RSVP coordination.' },
+        { code: 'MOD-15', key: 'research', name: 'Research, Grants & Innovation', cat: 'Research & Platform', icon: '🔬', status: 'Interactive', desc: 'Sponsored grant milestones, publication tracking, patent disclosures, and lab collaboration.' },
+        { code: 'MOD-16', key: 'alumni_placement', name: 'Alumni & Training/Placements', cat: 'Student Life', icon: '🤝', status: 'Demo Preview', desc: 'Career readiness drives, recruiter schedules, and verified alumni mentorship directories.' },
+        { code: 'MOD-17', key: 'governance', name: 'Institutional Governance', cat: 'Governance & Finance', icon: '⚖️', status: 'Core Demo', desc: 'Senate/syndicate workflow tracking, policy version registry, and formal approval trails.' },
+        { code: 'MOD-18', key: 'analytics', name: 'Privacy-Preserving Analytics', cat: 'Research & Platform', icon: '📊', status: 'Interactive', desc: 'Executive institutional metrics enforcing k>=5 anonymity thresholds to protect individuals.' },
+        { code: 'MOD-19', key: 'security', name: 'Security, Audit & Compliance', cat: 'Governance & Finance', icon: '🛡️', status: 'Interactive', desc: 'Tamper-evident hash-chained audit logs, access reviews, and compliance posture monitoring.' },
+        { code: 'MOD-20', key: 'integration', name: 'Integration Platform', cat: 'Research & Platform', icon: '🔌', status: 'Demo Preview', desc: 'Standardized adapter contracts and mock connectors for safe institutional interoperability.' }
+      ];
+
+      /* ====================================================================
+       * IN-MEMORY SYNTHETIC DEMO STATE
+       * ==================================================================== */
+      const state = {
+        screen: 'landing',
+        theme: 'light',
+        moduleCategory: 'All',
+        moduleSearch: '',
+        analyticsCohort: 'all',
+        auditFilter: 'all',
+        tickets: [
+          { id: 'TKT-DEMO-104', subject: 'Verify Semester IV Elective Registration', category: 'Academic', status: 'In Progress' },
+          { id: 'TKT-DEMO-098', subject: 'Library Portal Card Renewal Confirmation', category: 'Library', status: 'Resolved' }
+        ],
+        notifications: [
+          { id: 'N1', title: 'End-Semester Timetable Draft Published', sub: 'MOD-04 · 2 hours ago (Synthetic)', unread: true },
+          { id: 'N2', title: 'Merit Scholarship Verification Complete', sub: 'MOD-09 · Yesterday (Synthetic)', unread: true },
+          { id: 'N3', title: 'Central Library Extended Study Hours', sub: 'MOD-11 · 3 days ago (Synthetic)', unread: false }
+        ],
+        libraryLoans: [
+          { id: 'L1', title: 'Database System Concepts (7th Ed.)', due: 'Due 18 May 2027', renewed: false },
+          { id: 'L2', title: 'Operating System Principles', due: 'Due 24 May 2027', renewed: false }
+        ],
+        events: [
+          { id: 'E1', title: 'Annual Digital Infrastructure Symposium', date: '08 May 2027 · Main Auditorium (Demo)', rsvp: true },
+          { id: 'E2', title: 'Open Source & Research Workshop', date: '14 May 2027 · Seminar Hall B (Demo)', rsvp: false },
+          { id: 'E3', title: 'Heritage Architecture Photo Walk', date: '22 May 2027 · Campus Lawn (Demo)', rsvp: false }
+        ],
+        facultyCourse: 'CS-402',
+        rosters: {
+          'CS-402': [
+            { id: 'STU-DEMO-0418', name: 'Aarav Mehta', status: 'present' },
+            { id: 'STU-DEMO-0419', name: 'Diya Patel', status: 'present' },
+            { id: 'STU-DEMO-0420', name: 'Kabir Shah', status: 'present' },
+            { id: 'STU-DEMO-0421', name: 'Neha Joshi', status: 'late' },
+            { id: 'STU-DEMO-0422', name: 'Rohan Desai', status: 'present' },
+            { id: 'STU-DEMO-0423', name: 'Priya Nair', status: 'absent' }
+          ],
+          'CS-504': [
+            { id: 'STU-DEMO-0501', name: 'Siddharth Rao', status: 'present' },
+            { id: 'STU-DEMO-0502', name: 'Ananya Verma', status: 'present' },
+            { id: 'STU-DEMO-0503', name: 'Devansh Trivedi', status: 'present' },
+            { id: 'STU-DEMO-0504', name: 'Kavya Kulkarni', status: 'present' },
+            { id: 'STU-DEMO-0505', name: 'Yash Parmar', status: 'absent' }
+          ]
+        }
+      };
+
+      const ANALYTICS_DATA = {
+        all: [
+          { label: 'Overall Semester Attendance (Synthetic)', value: 88, note: 'Cohort n >= 5' },
+          { label: 'Digital Fee Settlement Progress (Synthetic)', value: 94, note: 'Cohort n >= 5' },
+          { label: 'Library Digital Resource Adoption (Synthetic)', value: 79, note: 'Cohort n >= 5' },
+          { label: 'Helpdesk SLA Compliance (Synthetic)', value: 92, note: 'Cohort n >= 5' }
+        ],
+        ug: [
+          { label: 'UG Semester Attendance (Synthetic)', value: 86, note: 'k >= 5 safe' },
+          { label: 'UG Scholarship Processing (Synthetic)', value: 91, note: 'k >= 5 safe' },
+          { label: 'UG Exam Hall Ticket Readiness (Synthetic)', value: 97, note: 'k >= 5 safe' },
+          { label: 'UG Campus Event Participation (Synthetic)', value: 74, note: 'k >= 5 safe' }
+        ],
+        pg: [
+          { label: 'PG Semester Attendance (Synthetic)', value: 92, note: 'k >= 5 safe' },
+          { label: 'PG Research Proposal Submissions (Synthetic)', value: 84, note: 'k >= 5 safe' },
+          { label: 'PG Repository Citation Index (Synthetic)', value: 89, note: 'k >= 5 safe' },
+          { label: 'PG Seminar Attendance (Synthetic)', value: 95, note: 'k >= 5 safe' }
+        ]
+      };
+
+      const AUDIT_LOGS = [
+        { id: 'AUD-9012', severity: 'Info', action: 'MOD-04 Timetable Draft Hash Verified', hash: 'sha256:9f4a...c81e', time: '10:14 IST' },
+        { id: 'AUD-9011', severity: 'Info', action: 'MOD-18 Analytics Query Passed k>=5 Gate', hash: 'sha256:3b71...e204', time: '09:52 IST' },
+        { id: 'AUD-9010', severity: 'Watch', action: 'MOD-01 Simulated Role Elevation Attempt Blocked', hash: 'sha256:7d12...a90f', time: '09:18 IST' },
+        { id: 'AUD-9009', severity: 'Info', action: 'SUB-AI-01 Read-Only Policy Snapshot Indexed', hash: 'sha256:1c88...4b52', time: '08:40 IST' }
+      ];
+
+      /* ====================================================================
+       * UTILITIES (Toast, Modal, Theme, Navigation)
+       * ==================================================================== */
+      function showToast(msg) {
+        const region = document.getElementById('toastRegion');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        region.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3000);
+      }
+
+      function openModal(title, htmlContent) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = htmlContent;
+        document.getElementById('appModal').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('appModal').classList.remove('open');
+      }
+
+      function setTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀' : '☾';
+        document.getElementById('themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
+        try { localStorage.setItem('msudi_demo_theme', theme); } catch (e) {}
+      }
+
+      function navigate(screenId, options) {
+        const valid = ['landing', 'portals', 'student', 'faculty', 'admin', 'modules'];
+        const target = valid.includes(screenId) ? screenId : 'landing';
+        state.screen = target;
+
+        document.querySelectorAll('.screen').forEach(sec => {
+          sec.classList.toggle('active', sec.id === 'screen-' + target);
+        });
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          if (btn.classList.contains('nav-btn')) {
+            btn.classList.toggle('active', btn.getAttribute('data-nav') === target);
+          }
+        });
+
+        // Close mobile menu
+        const mobileNav = document.getElementById('mobileNav');
+        mobileNav.classList.remove('open');
+        document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', 'false');
+
+        try { window.location.hash = '#/' + target; } catch (e) {}
+
+        if (options && options.focusAi) {
+          setTimeout(() => {
+            const el = document.getElementById('subAiSection');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      /* ====================================================================
+       * RENDERERS
+       * ==================================================================== */
+      function renderLandingFeatured() {
+        const featuredCodes = ['MOD-01', 'MOD-04', 'MOD-06', 'MOD-11', 'MOD-18', 'MOD-19'];
+        const container = document.getElementById('landingFeaturedModules');
+        container.innerHTML = featuredCodes.map(code => {
+          const m = MODULES.find(item => item.code === code);
+          return `
+            <article class="module-card" data-module-code="${m.code}" tabindex="0" role="button">
+              <div>
+                <div class="module-top" style="margin-bottom: 10px;">
+                  <span class="module-icon-box" aria-hidden="true">${m.icon}</span>
+                  <span class="badge badge-mono badge-gold">${m.code}</span>
+                </div>
+                <h4>${m.name}</h4>
+                <p>${m.desc}</p>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-burgundy">${m.cat}</span>
+                <span style="font-size:0.78rem; color:var(--gold); font-weight:600;">Inspect →</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderStudentScreen() {
+        // Tickets
+        const tList = document.getElementById('studentTicketList');
+        document.getElementById('ticketCountBadge').textContent = state.tickets.length + ' Tickets';
+        tList.innerHTML = state.tickets.map(t => `
+          <div class="list-row">
+            <div class="list-row-main">
+              <div class="list-row-title">${t.subject}</div>
+              <div class="list-row-sub">${t.id} · ${t.category}</div>
+            </div>
+            <span class="badge ${t.status === 'Resolved' ? 'badge-success' : 'badge-warn'}">${t.status}</span>
+          </div>
+        `).join('');
+
+        // Notifications
+        const nList = document.getElementById('studentNotifList');
+        nList.innerHTML = state.notifications.map(n => `
+          <div class="list-row" style="${n.unread ? 'border-left: 3px solid var(--burgundy);' : ''}">
+            <div class="list-row-main">
+              <div class="list-row-title">${n.title}</div>
+              <div class="list-row-sub">${n.sub}</div>
+            </div>
+            ${n.unread ? '<span class="badge badge-burgundy">New</span>' : '<span class="badge badge-info">Read</span>'}
+          </div>
+        `).join('');
+
+        // Library
+        const lList = document.getElementById('studentLibraryList');
+        lList.innerHTML = state.libraryLoans.map(l => `
+          <div class="list-row">
+            <div class="list-row-main">
+              <div class="list-row-title">${l.title}</div>
+              <div class="list-row-sub">${l.renewed ? 'Extended +14 Days (Demo)' : l.due}</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-renew-loan="${l.id}" ${l.renewed ? 'disabled' : ''}>
+              ${l.renewed ? 'Renewed' : 'Renew'}
+            </button>
+          </div>
+        `).join('');
+
+        // Events
+        const rsvpCount = state.events.filter(e => e.rsvp).length;
+        document.getElementById('rsvpCountBadge').textContent = rsvpCount + ' RSVP';
+        const eList = document.getElementById('studentEventList');
+        eList.innerHTML = state.events.map(e => `
+          <div class="list-row">
+            <div class="list-row-main">
+              <div class="list-row-title">${e.title}</div>
+              <div class="list-row-sub">${e.date}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${e.rsvp ? 'btn-primary' : 'btn-outline'}" data-toggle-rsvp="${e.id}">
+              ${e.rsvp ? '✓ Going' : 'RSVP'}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function renderFacultyRoster() {
+        const list = state.rosters[state.facultyCourse] || [];
+        const tbody = document.getElementById('facultyRosterBody');
+        tbody.innerHTML = list.map(s => `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td><span class="badge badge-mono badge-info">${s.id}</span></td>
+            <td>
+              <div class="att-group" role="group" aria-label="Attendance status for ${s.name}">
+                <button type="button" class="att-btn ${s.status === 'present' ? 'active-present' : ''}" data-att-id="${s.id}" data-att-val="present">Present</button>
+                <button type="button" class="att-btn ${s.status === 'late' ? 'active-late' : ''}" data-att-id="${s.id}" data-att-val="late">Late</button>
+                <button type="button" class="att-btn ${s.status === 'absent' ? 'active-absent' : ''}" data-att-id="${s.id}" data-att-val="absent">Absent</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        const total = list.length || 1;
+        const present = list.filter(s => s.status === 'present').length;
+        const late = list.filter(s => s.status === 'late').length;
+        const pct = (((present + late * 0.5) / total) * 100).toFixed(1);
+        document.getElementById('attSummaryText').textContent =
+          `${state.facultyCourse}: ${present} Present, ${late} Late, ${total - present - late} Absent (${pct}%)`;
+      }
+
+      function renderAdminScreen() {
+        const bars = ANALYTICS_DATA[state.analyticsCohort] || ANALYTICS_DATA.all;
+        document.getElementById('analyticsBars').innerHTML = bars.map(item => `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span>${item.label} <small style="color:var(--charcoal-muted);">(${item.note})</small></span>
+              <strong>${item.value}%</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${item.value}%;"></div></div>
+          </div>
+        `).join('');
+
+        const filteredLogs = state.auditFilter === 'all'
+          ? AUDIT_LOGS
+          : AUDIT_LOGS.filter(l => l.severity === state.auditFilter);
+        document.getElementById('adminAuditList').innerHTML = filteredLogs.map(log => `
+          <div class="list-row">
+            <div class="list-row-main">
+              <div class="list-row-title">${log.action}</div>
+              <div class="list-row-sub">${log.id} · ${log.time} · <span style="font-family:var(--font-mono);">${log.hash}</span></div>
+            </div>
+            <span class="badge ${log.severity === 'Watch' ? 'badge-warn' : 'badge-success'}">${log.severity}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderModulesScreen() {
+        const q = state.moduleSearch.trim().toLowerCase();
+        const filtered = MODULES.filter(m => {
+          const catOk = state.moduleCategory === 'All' || m.cat === state.moduleCategory;
+          const qOk = !q ||
+            m.code.toLowerCase().includes(q) ||
+            m.name.toLowerCase().includes(q) ||
+            m.desc.toLowerCase().includes(q) ||
+            m.cat.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        document.getElementById('moduleCountBadge').textContent = `Showing ${filtered.length} of ${MODULES.length} Modules`;
+        const grid = document.getElementById('modulesGrid');
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align:center; padding:32px;">
+              <h3>No matching modules found</h3>
+              <p class="section-desc" style="margin: 8px auto 0;">Try clearing your search keyword or switching to "All (20)".</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(m => `
+          <article class="module-card" data-module-code="${m.code}" tabindex="0" role="button">
+            <div>
+              <div class="module-top" style="margin-bottom: 10px;">
+                <span class="module-icon-box" aria-hidden="true">${m.icon}</span>
+                <span class="badge badge-mono badge-gold">${m.code}</span>
+              </div>
+              <h4>${m.name}</h4>
+              <p>${m.desc}</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border);">
+              <span class="badge badge-burgundy">${m.cat}</span>
+              <span class="badge badge-info">${m.status}</span>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function showModuleModal(code) {
+        const m = MODULES.find(item => item.code === code);
+        if (!m) return;
+        openModal(`${m.code} — ${m.name}`, `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <span class="badge badge-mono badge-gold">${m.code}</span>
+            <span class="badge badge-burgundy">${m.cat}</span>
+            <span class="badge badge-info">${m.status}</span>
+          </div>
+          <p style="margin-bottom:14px; color:var(--charcoal);">${m.desc}</p>
+          <div class="list-row" style="margin-bottom:16px;">
+            <div class="list-row-main">
+              <div class="list-row-title">Canonical Registry Key: <span style="font-family:var(--font-mono);">${m.key}</span></div>
+              <div class="list-row-sub">Strictly UI/UX demonstration view — no live backend mutation is performed.</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="modalGoPortalsBtn">Open Portals</button>
+          </div>
+        `);
+        const btn = document.getElementById('modalGoPortalsBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            closeModal();
+            navigate('portals');
+          });
+        }
+      }
+
+      function handleAiQuery(raw) {
+        const q = (raw || '').trim().toLowerCase();
+        const box = document.getElementById('aiResponseBox');
+        if (!q) {
+          box.innerHTML = 'Please enter a synthetic policy question to preview SUB-AI-01.';
+          return;
+        }
+        if (q.includes('attendance')) {
+          box.innerHTML = '<strong>SUB-AI-01 (Read-Only Demo):</strong> Minimum semester attendance policy in the synthetic handbook is <strong>75%</strong> per course before End-Semester assessment eligibility is confirmed. <br><span style="color:#E8CA8C; font-size:0.78rem;">Synthetic Source: Handbook §4.2 (MOD-06) · Read-Only Retrieval</span>';
+        } else if (q.includes('scholarship') || q.includes('welfare')) {
+          box.innerHTML = '<strong>SUB-AI-01 (Read-Only Demo):</strong> Merit scholarship renewals require verified semester enrollment (MOD-02) and good academic standing (MOD-03), reviewed via Student Welfare (MOD-09). <br><span style="color:#E8CA8C; font-size:0.78rem;">Synthetic Source: Welfare Circular §2.1 (MOD-09) · Read-Only Retrieval</span>';
+        } else if (q.includes('privacy') || q.includes('k>=5') || q.includes('k')) {
+          box.innerHTML = '<strong>SUB-AI-01 (Read-Only Demo):</strong> MOD-18 Analytics enforces a <strong>k &ge; 5</strong> anonymity threshold so aggregated dashboards suppress cohorts smaller than 5 individuals. <br><span style="color:#E8CA8C; font-size:0.78rem;">Synthetic Source: Governance Baseline §18.3 (MOD-18) · Read-Only Retrieval</span>';
+        } else {
+          box.innerHTML = `<strong>SUB-AI-01 (Read-Only Demo):</strong> Simulated grounded lookup for <em>"${raw.replace(/</g, '&lt;')}"</em>. In production architecture, SUB-AI-01 retrieves approved read-only institutional documents with citations and never writes to core university tables. <br><span style="color:#E8CA8C; font-size:0.78rem;">Mode: Static UI Preview · Zero External API Calls</span>`;
+        }
+      }
+
+      /* ====================================================================
+       * EVENT LISTENERS
+       * ==================================================================== */
+      document.addEventListener('click', (e) => {
+        // Navigation triggers
+        const navEl = e.target.closest('[data-nav]');
+        if (navEl) {
+          const dest = navEl.getAttribute('data-nav');
+          const focusAi = navEl.getAttribute('data-focus-ai') === 'true';
+          navigate(dest, { focusAi });
+          return;
+        }
+
+        // Portal enter triggers
+        const portalBtn = e.target.closest('[data-portal-enter]');
+        if (portalBtn) {
+          const role = portalBtn.getAttribute('data-portal-enter');
+          if (role === 'research') {
+            state.moduleCategory = 'Research & Platform';
+            document.querySelectorAll('#moduleCategoryPills .filter-pill').forEach(p => {
+              p.classList.toggle('active', p.getAttribute('data-cat') === 'Research & Platform');
+            });
+            renderModulesScreen();
+            navigate('modules');
+            showToast('Opened Research & Innovation focus (MOD-11, MOD-15, MOD-18 & SUB-AI-01)');
+          } else {
+            navigate(role);
+            showToast(`Entered ${role.charAt(0).toUpperCase() + role.slice(1)} Portal (Demo Mode)`);
+          }
+          return;
+        }
+
+        // Module card modal
+        const modCard = e.target.closest('[data-module-code]');
+        if (modCard) {
+          showModuleModal(modCard.getAttribute('data-module-code'));
+          return;
+        }
+
+        // Student library renew
+        const renewBtn = e.target.closest('[data-renew-loan]');
+        if (renewBtn) {
+          const id = renewBtn.getAttribute('data-renew-loan');
+          const loan = state.libraryLoans.find(l => l.id === id);
+          if (loan && !loan.renewed) {
+            loan.renewed = true;
+            renderStudentScreen();
+            showToast(`Renewed "${loan.title}" in demo state`);
+          }
+          return;
+        }
+
+        // Student event RSVP toggle
+        const rsvpBtn = e.target.closest('[data-toggle-rsvp]');
+        if (rsvpBtn) {
+          const id = rsvpBtn.getAttribute('data-toggle-rsvp');
+          const ev = state.events.find(item => item.id === id);
+          if (ev) {
+            ev.rsvp = !ev.rsvp;
+            renderStudentScreen();
+            showToast(ev.rsvp ? `RSVP confirmed for ${ev.title}` : `RSVP removed for ${ev.title}`);
+          }
+          return;
+        }
+
+        // Faculty attendance toggle
+        const attBtn = e.target.closest('[data-att-id]');
+        if (attBtn) {
+          const sid = attBtn.getAttribute('data-att-id');
+          const val = attBtn.getAttribute('data-att-val');
+          const roster = state.rosters[state.facultyCourse] || [];
+          const stu = roster.find(s => s.id === sid);
+          if (stu) {
+            stu.status = val;
+            renderFacultyRoster();
+          }
+          return;
+        }
+
+        // SUB-AI-01 preset prompts
+        const aiPreset = e.target.closest('[data-ai-prompt]');
+        if (aiPreset) {
+          const key = aiPreset.getAttribute('data-ai-prompt');
+          document.getElementById('aiQueryInput').value = aiPreset.textContent;
+          handleAiQuery(key);
+          return;
+        }
+      });
+
+      // Keyboard accessibility for clickable cards
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Enter') {
+          const el = document.activeElement;
+          if (el && (el.hasAttribute('data-nav') || el.hasAttribute('data-module-code'))) {
+            el.click();
+          }
+        }
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Mobile menu toggle
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        const nav = document.getElementById('mobileNav');
+        const open = nav.classList.toggle('open');
+        document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', String(open));
+      });
+
+      // Student actions
+      document.getElementById('markReadBtn').addEventListener('click', () => {
+        state.notifications.forEach(n => { n.unread = false; });
+        renderStudentScreen();
+        showToast('All demo notifications marked as read');
+      });
+
+      document.getElementById('hallTicketBtn').addEventListener('click', () => {
+        openModal('Demo Hall Ticket Preview (MOD-04)', `
+          <div class="list-row" style="margin-bottom:12px;">
+            <div class="list-row-main">
+              <div class="list-row-title">Aarav Mehta · STU-DEMO-2026-0418</div>
+              <div class="list-row-sub">B.Sc. (Hons.) Computer Science · Semester IV · Synthetic Demo Document</div>
+            </div>
+            <span class="badge badge-success">Verified (Demo)</span>
+          </div>
+          <p style="font-size:0.86rem; color:var(--charcoal-muted); margin-bottom:14px;">
+            This is a static UI preview of the MOD-04 examination hall ticket card. No official seat number or institutional barcode is generated.
+          </p>
+          <div class="badge badge-gold">Attendance Gate Passed: 89.2% &ge; 75%</div>
+        `);
+      });
+
+      document.getElementById('openTicketModalBtn').addEventListener('click', () => {
+        openModal('Raise Demo Helpdesk Ticket (MOD-12)', `
+          <form id="demoTicketForm">
+            <div class="form-group">
+              <label for="ticketSubject">Subject</label>
+              <input id="ticketSubject" class="form-control" required placeholder="e.g., Request provisional bonafide preview">
+            </div>
+            <div class="form-group">
+              <label for="ticketCategory">Category</label>
+              <select id="ticketCategory" class="form-control">
+                <option value="Academic">Academic</option>
+                <option value="Examinations">Examinations</option>
+                <option value="Library">Library</option>
+                <option value="Welfare & Scholarships">Welfare &amp; Scholarships</option>
+              </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="submit" class="btn btn-primary btn-sm">Submit Demo Ticket</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('demoTicketForm').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const subj = document.getElementById('ticketSubject').value.trim();
+          const cat = document.getElementById('ticketCategory').value;
+          if (!subj) return;
+          state.tickets.unshift({
+            id: 'TKT-DEMO-' + (105 + state.tickets.length),
+            subject: subj,
+            category: cat,
+            status: 'Open (Demo)'
+          });
+          renderStudentScreen();
+          closeModal();
+          showToast('Demo helpdesk ticket added to local state');
+        });
+      });
+
+      // Faculty course switch & save
+      document.getElementById('facultyCourseSelect').addEventListener('change', (e) => {
+        state.facultyCourse = e.target.value;
+        renderFacultyRoster();
+      });
+      document.getElementById('saveAttendanceBtn').addEventListener('click', () => {
+        showToast(`Saved ${state.facultyCourse} attendance snapshot (local demo state)`);
+      });
+
+      // Admin analytics cohort filter
+      document.getElementById('analyticsCohortPills').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-cohort]');
+        if (!pill) return;
+        state.analyticsCohort = pill.getAttribute('data-cohort');
+        document.querySelectorAll('#analyticsCohortPills .filter-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderAdminScreen();
+      });
+
+      // Admin audit filter
+      document.getElementById('auditFilterPills').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-audit]');
+        if (!pill) return;
+        state.auditFilter = pill.getAttribute('data-audit');
+        document.querySelectorAll('#auditFilterPills .filter-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderAdminScreen();
+      });
+
+      // Modules search & category filter
+      document.getElementById('moduleSearch').addEventListener('input', (e) => {
+        state.moduleSearch = e.target.value;
+        renderModulesScreen();
+      });
+      document.getElementById('moduleCategoryPills').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-cat]');
+        if (!pill) return;
+        state.moduleCategory = pill.getAttribute('data-cat');
+        document.querySelectorAll('#moduleCategoryPills .filter-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderModulesScreen();
+      });
+
+      // SUB-AI-01 ask
+      document.getElementById('aiAskBtn').addEventListener('click', () => {
+        handleAiQuery(document.getElementById('aiQueryInput').value);
+      });
+      document.getElementById('aiQueryInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAiQuery(e.target.value);
+      });
+
+      // Modal close
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('appModal').addEventListener('click', (e) => {
+        if (e.target.id === 'appModal') closeModal();
+      });
+
+      /* ====================================================================
+       * INITIALIZATION
+       * ==================================================================== */
+      try {
+        const savedTheme = localStorage.getItem('msudi_demo_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+      } catch (e) {}
+
+      renderLandingFeatured();
+      renderStudentScreen();
+      renderFacultyRoster();
+      renderAdminScreen();
+      renderModulesScreen();
+
+      // Support direct hash navigation on load
+      const initialHash = (window.location.hash || '').replace(/^#\/?/, '');
+      if (initialHash) navigate(initialHash);
+    })();
+  </script>
+</body>
+</html>

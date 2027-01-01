@@ -1,18 +1,19 @@
 # MSU DI — Requirements Baseline Release & Integrity Record (`MSU-DI-REQ-BL-2.0.0`)
 
 - **Baseline Identifier:** `MSU-DI-REQ-BL-2.0.0`
-- **Proposed Release Tag:** `v2.0.0-requirements-baseline` *(Not yet created — awaiting explicit Project Owner authorization)*
-- **Source Pre-Freeze Commit SHA:** `73ccb57` (`main`, `https://github.com/dhundhwana-arch/MSUDI`)
+- **Baseline Status:** **Frozen** *(Authorized by Project Owner Divyesh Bambhaniya on `2027-01-01`)*
+- **Authorized Annotated Release Tag:** `v2.0.0-requirements-baseline`
+- **Pre-Freeze Harmonized Commit SHA:** `73ccb57` | **Freeze Preparation Commit SHA:** `86d6fe7` (`main`, `https://github.com/dhundhwana-arch/MSUDI`)
 - **Record Date:** `2027-01-01`
-- **Project Owner:** Divyesh Bambhaniya
 - **Deferred Scope:** `COR-08` (optional validator architecture checks in `tools/project_validator.py`) explicitly deferred.
 
-> **Verification Honesty Statement:** Every SHA-256 checksum below was computed directly from the exact baseline files on disk prior to packaging. Validation and unit test results reflect actual execution of `tools/project_validator.py --strict-clean` and `unittest` against this repository tree. No runtime deployment, security certification, or production readiness is claimed.
+> **Verification Honesty Statement:** Every SHA-256 checksum below was computed directly from the exact Frozen-state baseline files on disk prior to tagging. Validation and unit test results reflect actual execution of `tools/project_validator.py --strict-clean` and `unittest` against this repository tree. No runtime deployment, security certification, or production readiness is claimed.
 
 ## 1. Automated Verification Summary
 
-- **Pre-Freeze Source Commit (`73ccb57`, Termux verified):** `project_validator.py --strict-clean` -> `PASS` (`79` files checked, `73` Markdown files, `1` JSON file, `105` Mermaid blocks, `0` errors, `0` warnings); `unittest` -> `11/11` tests `OK` (`0.625s`).
-- **Phase 03 Baseline Freeze Preparation Tree (with `3` new governance/integrity docs added):** Verified via `python3 -B tools/project_validator.py --strict-clean` (`PASS`, `0` errors, `0` warnings) and `python3 -B -m unittest discover -s tests -v` (`11/11` tests `OK`).
+- **Pre-Freeze Harmonized Commit (`73ccb57`, Termux verified):** `project_validator.py --strict-clean` -> `PASS` (`79` files checked, `73` Markdown, `1` JSON, `105` Mermaid blocks, `0` errors, `0` warnings); `unittest` -> `11/11` `OK` (`0.625s`).
+- **Freeze Preparation Commit (`86d6fe7`, Termux verified):** `project_validator.py --strict-clean` -> `PASS` (`82` files checked, `76` Markdown, `1` JSON, `105` Mermaid blocks, `0` errors, `0` warnings); `unittest` -> `11/11` `OK` (`0.632s`).
+- **Final Frozen-State Tree (`v2.0.0-requirements-baseline`):** Verified via `python3 -B tools/project_validator.py --strict-clean` (`PASS`, `0` errors, `0` warnings) and `python3 -B -m unittest discover -s tests -v` (`11/11` `OK`).
 
 ## 2. Preserved Open P2 Findings & Observations (`06_ARCHITECTURE_GAP_REGISTER.md`)
 
@@ -20,13 +21,13 @@
 - **Open P2 Findings (`3` — Preserved):** `AUD-FND-012` (Medium), `AUD-FND-015` (Medium — `COR-08` deferred), `AUD-FND-016` (Low).
 - **Open Observations (`2` — Preserved):** `AUD-FND-018`, `AUD-FND-019`.
 
-## 3. Baseline Artifact SHA-256 Integrity Manifest (`40` Core Baseline Artifacts)
+## 3. Frozen Baseline Artifact SHA-256 Integrity Manifest (`40` Core Baseline Artifacts)
 
 | Repository Path | Size (Bytes) | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| `README.md` | `12924` | `25ef38855a2be1081f41102a8ee7db9433a757e60b84d3e0b19eb7c9ce29f80d` |
-| `CHANGELOG.md` | `4835` | `53674c8e31d230b267db6e449f39ce8a9a0b09b503536e7fa7855153301c98ce` |
-| `releases/README.md` | `3186` | `90798c63ef1f56216b29246eb93097f3dcf2ca71ceff04403c42ae6f48f44358` |
+| `README.md` | `12898` | `06f22476afdbf95b30e109cb9fe91817d76f65b4f3dbc6e7c3fe4616f9784967` |
+| `CHANGELOG.md` | `4871` | `50d56c4433d4cb5d46472ea141b722dae07e008a1e279a58cf40ceab94189b2e` |
+| `releases/README.md` | `3164` | `a2c62b01b96d0f78211293f2ab703a94b298d1f612e9e8ccf859d2520ec053fe` |
 | `schemas/requirements.schema.json` | `3976` | `7346d2066de37aba9f9c9e524cb18c0a7ddf7383c2d2d10a58844f55f86bed6d` |
 | `tools/project_validator.py` | `17880` | `5f26aa22ea15c2da57cb1597ed3f09d496707e5301781ff31558274e6c2ceaef` |
 | `tests/test_project_validator.py` | `8010` | `7237c9381b100cdfb423ea5ca01071bb7d0ba985eaaf39c2fbee5fd8802c4a2c` |
@@ -35,7 +36,7 @@
 | `docs/02_REQUIREMENTS/NON_FUNCTIONAL_REQUIREMENTS.md` | `5739` | `630988884e56fb14fadcd6d2fc9a8c04755366555b100de97b8253b26878377a` |
 | `docs/02_REQUIREMENTS/REQUIREMENTS_TRACEABILITY.md` | `8245` | `7ea6edf498692f2e2e459bc95e46720e0ee4ffd763aa27340c11a098c0075137` |
 | `docs/02_REQUIREMENTS/USER_ROLES.md` | `3794` | `badfb6682929cbbdfca423904bcbe11c99ec77bf8f70e6e4ea960e01f679555c` |
-| `docs/02_REQUIREMENTS/REQUIREMENTS_BASELINE_DECLARATION.md` | `9360` | `e7ccfa1f21867c5af0c2eb8c0835637ccc5cac5027e880690810cf5ea822d682` |
+| `docs/02_REQUIREMENTS/REQUIREMENTS_BASELINE_DECLARATION.md` | `9392` | `fcf43935178122adb6435a71edcdd8a18f383743dadaff200ddcaeeb05ff8cb1` |
 | `docs/02_REQUIREMENTS/REQUIREMENTS_CHANGE_CONTROL_POLICY.md` | `5336` | `85e5fa31e7ec7ad8181c2182774a9a9119c4107c5ffd4b20fefc95568219897a` |
 | `docs/02_REQUIREMENTS/MODULE_01_FOUNDATION_IDENTITY_ACCESS.md` | `16766` | `3ded867c0a29650d7f783c8475712a981a1aa98d43b6f6a323e56434fff3d8ac` |
 | `docs/02_REQUIREMENTS/MODULE_02_ADMISSION_MANAGEMENT.md` | `103142` | `bd85e8cea370d3658479ac0c8cdfba5718a0b3554a3042c1b5e894a39dd133f0` |

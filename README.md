@@ -5,7 +5,7 @@
 - **Project Name:** MSU DI (MSU Digital Infrastructure)
 - **Project Owner & Developer:** Divyesh Bambhaniya
 - **Institution Context:** The Maharaja Sayajirao University of Baroda
-- **Requirements Baseline:** `MSU-DI-REQ-BL-2.0.0` (Proposed Tag: `v2.0.0-requirements-baseline` — Prepared for Freeze Approval; Pending Owner Tag Authorization; Foundation Tag: `v1.0.0`)
+- **Requirements Baseline:** `MSU-DI-REQ-BL-2.0.0` (**Frozen** — Tag: `v2.0.0-requirements-baseline`; Foundation Tag: `v1.0.0`; Runtime Software Remains Planned)
 - **Project Date:** 01 January 2027
 - **Development Status:** Independent Research, Planning, and Prototype Development
 

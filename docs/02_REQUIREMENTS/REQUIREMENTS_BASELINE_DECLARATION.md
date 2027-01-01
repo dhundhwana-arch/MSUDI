@@ -1,12 +1,12 @@
 # MSU DI — Requirements Baseline Declaration (`MSU-DI-REQ-BL-2.0.0`)
 
 - **Baseline Identifier:** `MSU-DI-REQ-BL-2.0.0`
-- **Proposed Release Version / Tag:** `v2.0.0-requirements-baseline` *(Prepared for Freeze Approval — Tag Pending Explicit Project Owner Authorization)*
+- **Authorized Release Version / Tag:** `v2.0.0-requirements-baseline` *(Authorized by Project Owner Divyesh Bambhaniya on `2027-01-01`)*
 - **Baseline Date:** `2027-01-01`
-- **Source Pre-Freeze Commit SHA:** `73ccb57` (`main`, `https://github.com/dhundhwana-arch/MSUDI`)
+- **Source Pre-Freeze Commit SHA:** `73ccb57` | **Freeze Preparation Commit SHA:** `86d6fe7` (`main`, `https://github.com/dhundhwana-arch/MSUDI`)
 - **Project Owner & Developer:** Divyesh Bambhaniya
 - **Institution Context:** The Maharaja Sayajirao University of Baroda (MSUB)
-- **Baseline Status:** **Prepared & Verified for Project Owner Freeze Approval** *(Awaiting Termux commit verification and explicit Project Owner tag authorization)*
+- **Baseline Status:** **Frozen** *(Requirements & Architecture Specification Baseline Frozen — Runtime Software Remains Planned; Zero Production Readiness Claimed)*
 
 > **Independent Research, Planning & Honesty Notice:** MSU DI (**MSU Digital Infrastructure** — *ONE UNIVERSITY. ONE DIGITAL INFRASTRUCTURE.*) is an independent research, planning, and prototype-development project by Divyesh Bambhaniya. It is **not** officially commissioned, approved, endorsed, or operated by The Maharaja Sayajirao University of Baroda. This baseline covers **requirements and architectural specifications only**. Zero runtime backend/frontend code is deployed, zero security certification or production readiness is claimed, and all prototype data remains 100% synthetic.
 

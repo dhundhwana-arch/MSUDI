@@ -754,6 +754,101 @@ MIGRATIONS: tuple[Migration, ...] = (
         CREATE INDEX IF NOT EXISTS idx_int_req_logs_corr ON integration__request_logs(correlation_id);
         """,
     ),
+    Migration(
+        version="V005",
+        description="SUB-AI-01 isolated read-only AI/RAG schema (6 canonical ai_rag metadata entities)",
+        sql="""
+        -- SUB-AI-01: ai_rag (Isolated Read-Only RAG Metadata, Chunks, Query Logs, Citations & Guardrails)
+        CREATE TABLE IF NOT EXISTS ai_rag__knowledge_collections (
+            id TEXT PRIMARY KEY,
+            collection_code TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            source_module TEXT NOT NULL,
+            description TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'PAUSED')),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS ai_rag__indexed_document_refs (
+            id TEXT PRIMARY KEY,
+            collection_id TEXT NOT NULL REFERENCES ai_rag__knowledge_collections(id),
+            source_module TEXT NOT NULL,
+            canonical_object_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            language TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'gu', 'hi', 'multi')),
+            visibility_tier TEXT NOT NULL CHECK (visibility_tier IN ('PUBLIC', 'STUDENT', 'FACULTY', 'STAFF', 'ADMIN')),
+            allowed_roles_json TEXT NOT NULL,
+            content_sha256 TEXT NOT NULL,
+            metadata_json TEXT NOT NULL,
+            is_published INTEGER NOT NULL DEFAULT 1 CHECK (is_published = 1),
+            indexed_at TEXT NOT NULL,
+            UNIQUE (source_module, canonical_object_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_rag_docs_visibility ON ai_rag__indexed_document_refs(visibility_tier, language);
+
+        CREATE TABLE IF NOT EXISTS ai_rag__embedding_chunk_meta (
+            id TEXT PRIMARY KEY,
+            doc_ref_id TEXT NOT NULL REFERENCES ai_rag__indexed_document_refs(id) ON DELETE CASCADE,
+            chunk_index INTEGER NOT NULL CHECK (chunk_index >= 0),
+            chunk_text TEXT NOT NULL,
+            char_start INTEGER NOT NULL CHECK (char_start >= 0),
+            char_end INTEGER NOT NULL CHECK (char_end >= char_start),
+            language TEXT NOT NULL DEFAULT 'en',
+            allowed_roles_json TEXT NOT NULL,
+            embedding_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE (doc_ref_id, chunk_index)
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_rag_chunks_doc ON ai_rag__embedding_chunk_meta(doc_ref_id);
+
+        CREATE TABLE IF NOT EXISTS ai_rag__rag_query_logs (
+            id TEXT PRIMARY KEY,
+            correlation_id TEXT NOT NULL,
+            actor_user_id TEXT NOT NULL,
+            actor_roles_json TEXT NOT NULL,
+            language TEXT NOT NULL,
+            redacted_query_hash TEXT NOT NULL,
+            redacted_query_preview TEXT NOT NULL,
+            retrieved_chunk_count INTEGER NOT NULL CHECK (retrieved_chunk_count >= 0),
+            top_confidence REAL NOT NULL,
+            outcome TEXT NOT NULL CHECK (outcome IN (
+                'ANSWERED', 'REFUSED_UNSUPPORTED', 'REFUSED_LOW_CONFIDENCE',
+                'REFUSED_SAFETY', 'REFUSED_EMPTY', 'PROVIDER_ERROR'
+            )),
+            latency_ms INTEGER NOT NULL CHECK (latency_ms >= 0),
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_rag_qlogs_actor ON ai_rag__rag_query_logs(actor_user_id, created_at);
+        CREATE INDEX IF NOT EXISTS idx_ai_rag_qlogs_corr ON ai_rag__rag_query_logs(correlation_id);
+
+        CREATE TABLE IF NOT EXISTS ai_rag__citation_references (
+            id TEXT PRIMARY KEY,
+            query_log_id TEXT NOT NULL REFERENCES ai_rag__rag_query_logs(id) ON DELETE CASCADE,
+            doc_ref_id TEXT NOT NULL REFERENCES ai_rag__indexed_document_refs(id),
+            chunk_id TEXT NOT NULL REFERENCES ai_rag__embedding_chunk_meta(id),
+            citation_label TEXT NOT NULL,
+            relevance_score REAL NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_rag_citations_qlog ON ai_rag__citation_references(query_log_id);
+
+        CREATE TABLE IF NOT EXISTS ai_rag__safety_guardrail_events (
+            id TEXT PRIMARY KEY,
+            query_log_id TEXT REFERENCES ai_rag__rag_query_logs(id),
+            correlation_id TEXT NOT NULL,
+            actor_user_id TEXT NOT NULL,
+            guardrail_type TEXT NOT NULL CHECK (guardrail_type IN (
+                'PROMPT_INJECTION', 'DOC_INJECTION', 'PII_REDACTED',
+                'SECRET_EXFIL_BLOCKED', 'WRITE_INTENT_BLOCKED', 'UNSUPPORTED_REFUSAL'
+            )),
+            action_taken TEXT NOT NULL,
+            details_json TEXT NOT NULL,
+            occurred_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_rag_guardrails_type ON ai_rag__safety_guardrail_events(guardrail_type, occurred_at);
+        """,
+    ),
 )
 
 

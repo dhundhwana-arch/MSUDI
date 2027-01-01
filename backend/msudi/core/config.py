@@ -23,7 +23,12 @@ class AppConfig:
     refresh_token_ttl_seconds: int
     synthetic_data_only: bool
     rate_limit_login_per_min: int
-    app_version: str = "2.0.0-prototype.1"
+    ai_enabled: bool = True
+    ai_provider: str = "synthetic_mock"
+    ai_min_confidence: float = 0.15
+    ai_chunk_size: int = 400
+    ai_chunk_overlap: int = 50
+    app_version: str = "2.0.0-prototype.2"
     baseline_id: str = "MSU-DI-REQ-BL-2.0.0"
 
 
@@ -51,6 +56,12 @@ def load_config(
     default_db = ":memory:" if resolved_env == "test" else str(Path("data") / "msudi_prototype.sqlite3")
     resolved_db = db_path or os.getenv("MSU_DI_DB_PATH", default_db)
 
+    ai_enabled = os.getenv("MSU_DI_AI_ENABLED", "true").strip().lower() in {"1", "true", "yes"}
+    ai_provider = os.getenv("MSU_DI_AI_PROVIDER", "synthetic_mock").strip().lower()
+    ai_min_confidence = float(os.getenv("MSU_DI_AI_MIN_CONFIDENCE", "0.15"))
+    ai_chunk_size = int(os.getenv("MSU_DI_AI_CHUNK_SIZE", "400"))
+    ai_chunk_overlap = int(os.getenv("MSU_DI_AI_CHUNK_OVERLAP", "50"))
+
     return AppConfig(
         env=resolved_env,
         db_path=resolved_db,
@@ -60,4 +71,9 @@ def load_config(
         refresh_token_ttl_seconds=int(os.getenv("MSU_DI_REFRESH_TTL", "604800")),
         synthetic_data_only=True,
         rate_limit_login_per_min=int(os.getenv("MSU_DI_LOGIN_RATE_LIMIT", "10")),
+        ai_enabled=ai_enabled,
+        ai_provider=ai_provider,
+        ai_min_confidence=ai_min_confidence,
+        ai_chunk_size=ai_chunk_size,
+        ai_chunk_overlap=ai_chunk_overlap,
     )

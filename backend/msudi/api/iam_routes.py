@@ -14,6 +14,7 @@ from backend.msudi.db.seed import seed_synthetic_iam
 from backend.msudi.api.academic_core_routes import register_academic_core_routes
 from backend.msudi.api.campus_services_routes import register_campus_services_routes
 from backend.msudi.api.institutional_core_routes import register_institutional_core_routes
+from backend.msudi.api.ai_rag_routes import register_ai_rag_routes
 from backend.msudi.modules.iam.service import IAMService
 
 
@@ -244,4 +245,5 @@ def create_application(
     register_academic_core_routes(app)
     register_campus_services_routes(app)
     register_institutional_core_routes(app)
+    register_ai_rag_routes(app)
     return app, seed_info

@@ -52,6 +52,12 @@ BASE_PERMISSIONS: tuple[tuple[str, str, str], ...] = (
     ("security:privacy:manage", "MOD-19", "Review and resolve privacy/DPDP requests"),
     ("integration:read", "MOD-20", "Read integration connectors, API versions, health, outbox, and safe logs"),
     ("integration:manage", "MOD-20", "Register/manage mock connectors, API versions, and synthetic adapter calls"),
+    ("ai:query:execute", "SUB-AI-01", "Submit read-only permission-scoped RAG queries to the university assistant"),
+    ("ai:helpdesk:assist", "SUB-AI-01", "Request advisory help desk ticket classification (human-in-the-loop)"),
+    ("ai:discovery:read", "SUB-AI-01", "Search public and published university discovery knowledge feeds"),
+    ("ai:sources:read", "SUB-AI-01", "List authorized indexed AI knowledge collections and document references"),
+    ("ai:index:admin", "SUB-AI-01", "Ingest synthetic documents and trigger read-only incremental index sync"),
+    ("ai:health:read", "SUB-AI-01", "Inspect SUB-AI-01 readiness, provider mode, and safety status"),
 )
 
 BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
@@ -98,6 +104,12 @@ BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
             "security:privacy:manage",
             "integration:read",
             "integration:manage",
+            "ai:query:execute",
+            "ai:helpdesk:assist",
+            "ai:discovery:read",
+            "ai:sources:read",
+            "ai:index:admin",
+            "ai:health:read",
         ),
     ),
     (
@@ -105,14 +117,14 @@ BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
         "Student",
         "Standard authenticated student self-service role",
         0,
-        (),
+        ("ai:query:execute", "ai:discovery:read", "ai:sources:read", "ai:health:read"),
     ),
     (
         "FACULTY",
         "Faculty Member",
         "Teaching faculty role with grade entry capability",
         0,
-        ("exam:grades:enter", "attendance:mark", "org:departments:read", "faculty:workspace:write"),
+        ("exam:grades:enter", "attendance:mark", "org:departments:read", "faculty:workspace:write", "ai:query:execute", "ai:helpdesk:assist", "ai:discovery:read", "ai:sources:read", "ai:health:read"),
     ),
     (
         "EXAM_CONTROLLER",

@@ -27,6 +27,14 @@ BASE_PERMISSIONS: tuple[tuple[str, str, str], ...] = (
     ("welfare:scholarship:approve", "MOD-09", "Sanction scholarship awards"),
     ("exam:grades:enter", "MOD-04", "Enter student examination marks"),
     ("exam:grades:approve", "MOD-04", "Approve and publish examination results"),
+    ("org:departments:write", "MOD-08", "Manage academic faculties, departments, timetables, and workload"),
+    ("org:departments:read", "MOD-08", "Read organizational hierarchy and workload allocations"),
+    ("admissions:manage", "MOD-02", "Manage admission cycles, verification, and merit allotments"),
+    ("academics:manage", "MOD-03", "Manage programs, courses, student profiles, and enrollments"),
+    ("attendance:mark", "MOD-06", "Create sessions, mark/correct attendance, and generate eligibility snapshots"),
+    ("exam:manage", "MOD-04", "Create exam sessions and register eligible students"),
+    ("finance:manage", "MOD-05", "Define fee structures, invoices, ledger entries, and receipts"),
+    ("faculty:workspace:write", "MOD-07", "Manage faculty profile and academic activities"),
 )
 
 BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
@@ -45,6 +53,16 @@ BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
             "iam:service_accounts:admin",
             "iam:keys:admin",
             "audit:events:read",
+            "org:departments:write",
+            "org:departments:read",
+            "admissions:manage",
+            "academics:manage",
+            "attendance:mark",
+            "exam:manage",
+            "exam:grades:approve",
+            "finance:manage",
+            "finance:ledger:write",
+            "faculty:workspace:write",
         ),
     ),
     (
@@ -59,7 +77,7 @@ BASE_ROLES: tuple[tuple[str, str, str, int, tuple[str, ...]], ...] = (
         "Faculty Member",
         "Teaching faculty role with grade entry capability",
         0,
-        ("exam:grades:enter",),
+        ("exam:grades:enter", "attendance:mark", "org:departments:read", "faculty:workspace:write"),
     ),
     (
         "EXAM_CONTROLLER",

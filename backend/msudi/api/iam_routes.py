@@ -11,6 +11,7 @@ from backend.msudi.core.security import TokenManager
 from backend.msudi.db.connection import DatabaseManager
 from backend.msudi.db.migrations import apply_migrations
 from backend.msudi.db.seed import seed_synthetic_iam
+from backend.msudi.api.academic_core_routes import register_academic_core_routes
 from backend.msudi.modules.iam.service import IAMService
 
 
@@ -238,4 +239,5 @@ def create_application(
     app = MSUDIBackendApp(config=config, db=db, tokens=tokens)
     iam = IAMService(db.connection, config, tokens)
     register_core_and_iam_routes(app, iam)
+    register_academic_core_routes(app)
     return app, seed_info

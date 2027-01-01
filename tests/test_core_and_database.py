@@ -11,7 +11,7 @@ from backend.msudi.core.config import load_config
 from backend.msudi.core.ids import generate_opaque_token, generate_uuidv7, is_valid_uuidv7
 from backend.msudi.db.backup import backup_sqlite_database, restore_sqlite_database
 from backend.msudi.db.connection import DatabaseManager
-from backend.msudi.db.migrations import apply_migrations
+from backend.msudi.db.migrations import MIGRATIONS, apply_migrations
 from backend.msudi.db.registry import ALL_CANONICAL_SCHEMAS, CANONICAL_SCHEMA_REGISTRY, physical_table_name
 from backend.msudi.db.seed import seed_synthetic_iam
 
@@ -51,7 +51,7 @@ class TestCoreAndDatabase(unittest.TestCase):
         try:
             first = apply_migrations(db.connection)
             second = apply_migrations(db.connection)
-            self.assertEqual(first, ["V001"])
+            self.assertEqual(first, [m.version for m in MIGRATIONS])
             self.assertEqual(second, [])
 
             # Foreign keys must be enforced

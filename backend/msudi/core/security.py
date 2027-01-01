@@ -103,9 +103,17 @@ def _b64url_decode(data: str) -> bytes:
 
 
 class TokenManager:
-    def __init__(self, primary_secret: str, issuer: str) -> None:
+    def __init__(
+        self,
+        primary_secret: str,
+        issuer: str,
+        *,
+        additional_keys: tuple[tuple[str, str], ...] = (),
+    ) -> None:
         self.issuer = issuer
         self._keys: dict[str, str] = {"kid-initial-01": primary_secret}
+        for kid, sec in additional_keys:
+            self._keys[kid] = sec
         self._active_kid: str = "kid-initial-01"
 
     @property

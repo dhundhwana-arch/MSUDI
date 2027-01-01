@@ -238,7 +238,7 @@ def create_application(
     db = DatabaseManager(config.db_path)
     apply_migrations(db.connection)
     seed_info = seed_synthetic_iam(db.connection) if seed else {}
-    tokens = TokenManager(config.jwt_secret, config.jwt_issuer)
+    tokens = TokenManager(config.jwt_secret, config.jwt_issuer, additional_keys=config.jwt_additional_keys)
     app = MSUDIBackendApp(config=config, db=db, tokens=tokens)
     iam = IAMService(db.connection, config, tokens)
     register_core_and_iam_routes(app, iam)

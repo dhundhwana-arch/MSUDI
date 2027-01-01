@@ -513,12 +513,27 @@ class AnalyticsService:
             f"""
             SELECT d.id AS department_id, d.code AS department_code, d.name AS department_name,
                    d.academic_faculty_id,
-                   (SELECT COUNT(*) FROM academic__programs p WHERE p.department_id = d.id) AS program_count,
-                   (SELECT COUNT(*) FROM academic__courses c JOIN academic__programs p ON c.program_id = p.id WHERE p.department_id = d.id) AS course_count,
-                   (SELECT COUNT(*) FROM academic__student_profiles s
-                    JOIN academic__programs p ON s.program_id = p.id
-                    WHERE p.department_id = d.id) AS raw_student_count
+                   COALESCE(prog.program_count, 0) AS program_count,
+                   COALESCE(crs.course_count, 0) AS course_count,
+                   COALESCE(stu.raw_student_count, 0) AS raw_student_count
             FROM org__departments d
+            LEFT JOIN (
+                SELECT department_id, COUNT(*) AS program_count
+                FROM academic__programs
+                GROUP BY department_id
+            ) prog ON prog.department_id = d.id
+            LEFT JOIN (
+                SELECT p.department_id, COUNT(*) AS course_count
+                FROM academic__courses c
+                JOIN academic__programs p ON c.program_id = p.id
+                GROUP BY p.department_id
+            ) crs ON crs.department_id = d.id
+            LEFT JOIN (
+                SELECT p.department_id, COUNT(*) AS raw_student_count
+                FROM academic__student_profiles s
+                JOIN academic__programs p ON s.program_id = p.id
+                GROUP BY p.department_id
+            ) stu ON stu.department_id = d.id
             {where}
             ORDER BY d.code ASC
             LIMIT ? OFFSET ?

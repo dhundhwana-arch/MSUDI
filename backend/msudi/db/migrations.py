@@ -849,6 +849,40 @@ MIGRATIONS: tuple[Migration, ...] = (
         CREATE INDEX IF NOT EXISTS idx_ai_rag_guardrails_type ON ai_rag__safety_guardrail_events(guardrail_type, occurred_at);
         """,
     ),
+    Migration(
+        version="V006",
+        description="Secondary Foreign-Key & Analytics Performance Indexes (Phase 07B / P6-FND-008)",
+        sql="""
+        CREATE INDEX IF NOT EXISTS idx_academic_programs_dept
+            ON academic__programs(department_id);
+        CREATE INDEX IF NOT EXISTS idx_academic_courses_prog
+            ON academic__courses(program_id);
+        CREATE INDEX IF NOT EXISTS idx_academic_students_prog
+            ON academic__student_profiles(program_id);
+        CREATE INDEX IF NOT EXISTS idx_academic_enrollments_student
+            ON academic__enrollments(student_id);
+        CREATE INDEX IF NOT EXISTS idx_academic_enrollments_course
+            ON academic__enrollments(course_id);
+        CREATE INDEX IF NOT EXISTS idx_admissions_apps_cycle
+            ON admissions__applications(cycle_id);
+        CREATE INDEX IF NOT EXISTS idx_admissions_apps_prog
+            ON admissions__applications(program_id);
+        CREATE INDEX IF NOT EXISTS idx_finance_invoices_student
+            ON finance__invoices(student_id);
+        CREATE INDEX IF NOT EXISTS idx_finance_fee_structures_prog
+            ON finance__fee_structures(program_id);
+        CREATE INDEX IF NOT EXISTS idx_faculty_profiles_dept
+            ON faculty__profiles(department_id);
+        CREATE INDEX IF NOT EXISTS idx_faculty_activities_emp
+            ON faculty__academic_activities(employee_id);
+        CREATE INDEX IF NOT EXISTS idx_events_registrations_event
+            ON events__registrations(event_id);
+        CREATE INDEX IF NOT EXISTS idx_welfare_grievances_student
+            ON welfare__grievances(student_user_id);
+        CREATE INDEX IF NOT EXISTS idx_helpdesk_tickets_requester
+            ON helpdesk__tickets(requester_user_id);
+        """,
+    ),
 )
 
 

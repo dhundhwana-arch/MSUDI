@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from backend.msudi.core.ids import generate_uuidv7
+from backend.msudi.db.connection import get_connection_lock
 
 GENESIS_HASH = "0" * 64
 
@@ -101,53 +102,53 @@ def record_tier1_audit(
     details: dict[str, Any] | None = None,
 ) -> str:
     """Append a tamper-evident hash-chained Tier 1 audit event (with mandatory secret redaction)."""
-    row = conn.execute(
-        "SELECT entry_hash FROM audit__audit_events ORDER BY seq_no DESC LIMIT 1"
-    ).fetchone()
-    prev_hash = row["entry_hash"] if row else GENESIS_HASH
+    with get_connection_lock(conn):
+        row = conn.execute(
+            "SELECT entry_hash FROM audit__audit_events ORDER BY seq_no DESC LIMIT 1"
+        ).fetchone()
+        prev_hash = row["entry_hash"] if row else GENESIS_HASH
 
-    event_id = generate_uuidv7()
-    occurred_at = utc_now_iso()
-    safe_details = redact_sensitive_payload(details or {})
-    details_json = json.dumps(safe_details, sort_keys=True, separators=(",", ":"))
-    entry_hash = _compute_entry_hash(
-        event_id=event_id,
-        prev_hash=prev_hash,
-        occurred_at=occurred_at,
-        actor_user_id=actor_user_id,
-        module_id=module_id,
-        action=action,
-        resource_type=resource_type,
-        resource_id=resource_id,
-        outcome=outcome,
-        correlation_id=correlation_id,
-        details_json=details_json,
-    )
-    conn.execute(
-        """
-        INSERT INTO audit__audit_events (
-            id, occurred_at, actor_user_id, module_id, action,
-            resource_type, resource_id, outcome, correlation_id,
-            details_json, prev_hash, entry_hash
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            event_id,
-            occurred_at,
-            actor_user_id,
-            module_id,
-            action,
-            resource_type,
-            resource_id,
-            outcome,
-            correlation_id,
-            details_json,
-            prev_hash,
-            entry_hash,
-        ),
-    )
-    return event_id
-
+        event_id = generate_uuidv7()
+        occurred_at = utc_now_iso()
+        safe_details = redact_sensitive_payload(details or {})
+        details_json = json.dumps(safe_details, sort_keys=True, separators=(",", ":"))
+        entry_hash = _compute_entry_hash(
+            event_id=event_id,
+            prev_hash=prev_hash,
+            occurred_at=occurred_at,
+            actor_user_id=actor_user_id,
+            module_id=module_id,
+            action=action,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            outcome=outcome,
+            correlation_id=correlation_id,
+            details_json=details_json,
+        )
+        conn.execute(
+            """
+            INSERT INTO audit__audit_events (
+                id, occurred_at, actor_user_id, module_id, action,
+                resource_type, resource_id, outcome, correlation_id,
+                details_json, prev_hash, entry_hash
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                event_id,
+                occurred_at,
+                actor_user_id,
+                module_id,
+                action,
+                resource_type,
+                resource_id,
+                outcome,
+                correlation_id,
+                details_json,
+                prev_hash,
+                entry_hash,
+            ),
+        )
+        return event_id
 
 def verify_tier1_audit_chain(conn: sqlite3.Connection) -> dict[str, Any]:
     """Verify SHA-256 hash chain integrity across all Tier 1 audit events."""
